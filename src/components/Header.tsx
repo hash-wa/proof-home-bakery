@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Menu, X, MapPin, Clock, MessageCircle } from 'lucide-react'
 import { BUSINESS_INFO, NAV_LINKS } from '../data/bakeryData'
+import { ProofLogo } from './ProofLogo'
 
 interface HeaderProps {
   onOpenInquiry: () => void
@@ -80,16 +81,17 @@ export function Header({ onOpenInquiry }: HeaderProps) {
         }`}
       >
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
-          {/* Brand Wordmark */}
+          {/* Brand Wordmark with Official Proof Home Bakery Logo */}
           <a
             href="#top"
-            className="group flex items-center gap-2.5 text-[#2F2018] focus-visible:rounded-lg"
+            className="group flex items-center gap-2.5 text-[#2B1D15] focus-visible:rounded-lg"
           >
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F3EAD9] text-[#B65A3A] ring-1 ring-[#E3D5C1] transition-transform duration-200 group-hover:scale-105">
-              <BakeryEmblem className="h-8 w-8" />
-            </span>
+            <ProofLogo
+              size="sm"
+              className="transition-transform duration-200 group-hover:scale-105"
+            />
             <div className="leading-tight">
-              <span className="block font-serif text-lg font-semibold tracking-tight text-[#2F2018] sm:text-xl">
+              <span className="block font-serif text-lg font-semibold tracking-tight text-[#2B1D15] sm:text-xl">
                 {BUSINESS_INFO.name}
               </span>
               <span className="block text-[11px] font-medium tracking-wider text-[#6F5A4B] uppercase">

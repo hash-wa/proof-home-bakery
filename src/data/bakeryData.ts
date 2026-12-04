@@ -53,8 +53,84 @@ export interface PolicyItem {
   icon: 'clock' | 'sparkles' | 'shield' | 'mapPin'
 }
 
+export type DesignVersionId = 'v1' | 'v2' | 'v3' | 'v4' | 'v5'
+
+export interface DesignVersionMeta {
+  id: DesignVersionId
+  shortCode: string
+  name: string
+  tagline: string
+  inspiration: string
+  swatches: [string, string, string]
+}
+
+export const DESIGN_VERSIONS: DesignVersionMeta[] = [
+  {
+    id: 'v1',
+    shortCode: 'V1',
+    name: 'Warm Cottage Artisan',
+    tagline: 'Cozy neighborhood warmth with oatmeal cream, espresso & terracotta.',
+    inspiration: 'Refined Current Concept',
+    swatches: ['#FAF5EC', '#B25434', '#3F5D4F'],
+  },
+  {
+    id: 'v2',
+    shortCode: 'V2',
+    name: 'Classic Patisserie',
+    tagline: 'Centered boutique bakery showcase with 3-column signature grid & collage.',
+    inspiration: 'Warm Patisserie Style',
+    swatches: ['#F6F0E6', '#5E3D2C', '#2B1D15'],
+  },
+  {
+    id: 'v3',
+    shortCode: 'V3',
+    name: 'Pure Nordic Minimal',
+    tagline: 'Ultra-clean simplicity, generous whitespace, tabbed menu & 1-2-3 steps.',
+    inspiration: 'Minimalist Gallery Style',
+    swatches: ['#FFFFFF', '#1F1B18', '#C6A06C'],
+  },
+  {
+    id: 'v4',
+    shortCode: 'V4',
+    name: 'Soft Editorial Luxe',
+    tagline: 'Romantic patisserie elegance in warm blush-stone, latte & Playfair serif.',
+    inspiration: 'Editorial Luxe Style',
+    swatches: ['#EFE5DC', '#B89B82', '#352620'],
+  },
+  {
+    id: 'v5',
+    shortCode: 'V5',
+    name: 'Modern Aqua & Botanical',
+    tagline: 'Organic waves, arched photos & Proof’s signature aqua-teal brand identity.',
+    inspiration: 'Organic Cafe + Proof Logo',
+    swatches: ['#F7F9F8', '#65DFDF', '#174447'],
+  },
+]
+
+export const HOW_IT_WORKS_STEPS = [
+  {
+    number: '01',
+    title: 'Share Your Craving & Needs',
+    description:
+      'Pick your bakes, check any dietary or allergy needs, and select a pickup date (closed Saturdays).',
+  },
+  {
+    number: '02',
+    title: 'Personal Custom Quote',
+    description:
+      'Hannah reviews your recipe details personally and follows up with custom pricing and deposit info if needed.',
+  },
+  {
+    number: '03',
+    title: 'Fresh Local Pickup',
+    description:
+      'Baked fresh from scratch for your scheduled pickup window at 1627 Pamela Ln in Mendota Heights.',
+  },
+] as const
+
 export const BUSINESS_INFO = {
   name: 'Proof Home Bakery',
+  logo: '/images/proof-logo.png',
   owner: 'Hannah Hofrichter',
   established: 2016,
   streetAddress: '1627 Pamela Ln',

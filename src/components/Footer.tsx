@@ -1,6 +1,6 @@
 import { Clock, Instagram, MapPin, MessageCircle } from 'lucide-react'
 import { BUSINESS_INFO, NAV_LINKS } from '../data/bakeryData'
-import { BakeryEmblem } from './Header'
+import { ProofLogo } from './ProofLogo'
 
 export function Footer() {
   return (
@@ -10,9 +10,7 @@ export function Footer() {
           {/* Brand Column */}
           <div className="md:col-span-5">
             <a href="#top" className="inline-flex items-center gap-3 text-[#FAF5EC]">
-              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#36241B] text-[#D9A760] ring-1 ring-[#FAF5EC]/15">
-                <BakeryEmblem className="h-8 w-8" />
-              </span>
+              <ProofLogo size="md" className="ring-[#FAF5EC]/20" />
               <div>
                 <span className="block font-serif text-xl font-semibold">{BUSINESS_INFO.name}</span>
                 <span className="block text-xs tracking-wider text-[#C7B4A0] uppercase">

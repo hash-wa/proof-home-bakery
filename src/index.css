@@ -1,0 +1,77 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Fraunces", Georgia, Cambria, "Times New Roman", Times, serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+  --color-oat: #FAF5EC;
+  --color-flour: #FFFDF9;
+  --color-parchment: #F3EAD9;
+  --color-parchment-deep: #E8DBC5;
+  --color-espresso: #2B1D15;
+  --color-espresso-deep: #21150E;
+  --color-cocoa: #533E31;
+  --color-almond: #6F5A4B;
+  --color-terracotta: #B25434;
+  --color-terracotta-dark: #934227;
+  --color-wheat: #B97E2E;
+  --color-wheat-soft: #F6E9D2;
+  --color-sage: #3F5D4F;
+  --color-sage-soft: #E8F0EB;
+  --color-crust-line: #E3D5C1;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 7.5rem;
+    font-family: var(--font-sans);
+    background-color: var(--color-oat);
+    color: var(--color-espresso);
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-serif);
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  /* Soft boutique warmth without visual clutter */
+  body {
+    background-image:
+      radial-gradient(circle at 12% 8%, rgba(230, 198, 151, 0.2), transparent 38%),
+      radial-gradient(circle at 88% 24%, rgba(178, 84, 52, 0.06), transparent 34%);
+    background-attachment: fixed;
+  }
+
+  button,
+  a,
+  input,
+  textarea,
+  select {
+    -webkit-tap-highlight-color: rgba(178, 84, 52, 0.14);
+  }
+}
+
+/* Custom focus ring tailored to warm palette */
+:focus-visible {
+  outline: 2px solid var(--color-terracotta);
+  outline-offset: 2px;
+}
+
+/* Subtle highlight pulse when a specialty card or spotlight pre-fills the inquiry form */
+@keyframes formHighlight {
+  0% {
+    box-shadow: 0 0 0 0 rgba(178, 84, 52, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(178, 84, 52, 0.15);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(178, 84, 52, 0);
+  }
+}
+
+.animate-form-highlight {
+  animation: formHighlight 1.1s ease-out;
+}

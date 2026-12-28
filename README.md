@@ -18,15 +18,15 @@ Mobile-first Next.js App Router website for **Proof Home Bakery**, a one-woman b
 
 Copy `.env.example` to `.env.local` or configure these in **Vercel → Project Settings → Environment Variables**:
 
-| Variable | Purpose |
-| --- | --- |
-| `NEXT_PUBLIC_SANITY_PROJECT_ID` | Sanity project ID from `https://www.sanity.io/manage` |
-| `NEXT_PUBLIC_SANITY_DATASET` | Sanity dataset name (default: `production`) |
-| `NEXT_PUBLIC_SANITY_API_VERSION` | Sanity API date version (default: `2025-01-01`) |
-| `SANITY_REVALIDATE_SECRET` | Server-only secret shared with your free Sanity Publish Webhook (`POST /api/revalidate`) for instant live updates |
-| `NEXT_PUBLIC_WEB3FORMS_KEY` | Web3Forms access key for email notifications |
-| `NEXT_PUBLIC_NTFY_TOPIC` | `ntfy.sh` push notification topic (default: `proof-bakery-alerts-9823`) |
-| `NEXT_PUBLIC_BAKERY_PHONE` | E.164 phone number for pre-filled `sms:` fallback |
+| Variable | Type | Purpose |
+| --- | --- | --- |
+| `NEXT_PUBLIC_SANITY_PROJECT_ID` | Public Config | Sanity project ID from `https://www.sanity.io/manage` |
+| `NEXT_PUBLIC_SANITY_DATASET` | Public Config | Sanity dataset name (default: `production`) |
+| `NEXT_PUBLIC_SANITY_API_VERSION` | Public Config | Sanity API date version (default: `2025-01-01`) |
+| `NEXT_PUBLIC_BAKERY_PHONE` | Public Config | E.164 phone number for pre-filled `sms:` fallback |
+| `WEB3FORMS_KEY` | **Server Secret** | Web3Forms access key used server-side in `POST /api/inquire` |
+| `NTFY_TOPIC` | **Server Secret** | Private `ntfy.sh` push notification topic used server-side in `POST /api/inquire` |
+| `SANITY_REVALIDATE_SECRET` | **Server Secret** | Shared secret for your free Sanity Publish Webhook (`POST /api/revalidate`) |
 
 ## Local Development
 

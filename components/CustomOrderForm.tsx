@@ -25,7 +25,7 @@ import type { OrderFormConfigData, SiteSettingsData } from '@/sanity/lib/types'
 import {
   buildDirectSmsHref,
   formatReadableDate,
-  getDeliveryConfig,
+  getBakeryPhone,
   submitBakeInquiry,
   type ContactMethod,
 } from '@/lib/inquiryDelivery'
@@ -125,11 +125,11 @@ export function CustomOrderForm({
 
   const formCardRef = useRef<HTMLDivElement>(null)
   const minPickupDate = useMemo(() => getLocalISODate(1), [])
-  const deliveryConfig = useMemo(() => getDeliveryConfig(), [])
+  const bakeryPhone = useMemo(() => getBakeryPhone(), [])
 
   const directSmsHref = useMemo(
-    () => buildDirectSmsHref(submittedData ?? values, deliveryConfig.bakeryPhone),
-    [submittedData, values, deliveryConfig.bakeryPhone],
+    () => buildDirectSmsHref(submittedData ?? values, bakeryPhone),
+    [submittedData, values, bakeryPhone],
   )
 
   // Match menu category or dietary selection from page clicks cleanly
@@ -265,7 +265,7 @@ export function CustomOrderForm({
     setIsSubmitting(true)
 
     try {
-      const result = await submitBakeInquiry(values, deliveryConfig)
+      const result = await submitBakeInquiry(values)
       if (!result.succeeded) {
         throw new Error('Both ntfy.sh and Web3Forms delivery failed.')
       }

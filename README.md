@@ -1,47 +1,49 @@
-# Proof Home Bakery — Website Prototype
+# Proof Home Bakery — Next.js + Sanity CMS Website
 
-Modern, warm, mobile-first single-page website prototype for **Proof Home Bakery**, a one-woman bespoke cottage bakery run by **Hannah Hofrichter** in **Mendota Heights, Minnesota** (established 2016).
+Mobile-first Next.js App Router website for **Proof Home Bakery**, a one-woman bespoke cottage bakery run by **Hannah Hofrichter** in **Mendota Heights, Minnesota** (est. 2016), powered by an embedded **Sanity CMS Studio** at `/studio` (free tier) with 60-second ISR revalidation and full local fallback seed data.
 
-## Features
+## Highlights
 
-- **Artisanal Mobile-First Design:** Warm oatmeal/cream palette, espresso typography (`Fraunces` + `Plus Jakarta Sans`), thumb-friendly actions, and a mobile sticky bottom bar (`Request a Custom Bake` + `Hours & Pickup`).
-- **Real Local Bakery Photography:** Showcases all 6 bakery photos in `public/images/` across the hero, dietary spotlight, specialty cards (with interactive pastry thumbnails), *"From Hannah's Oven"* gallery strip, and Hannah's Story.
-- **No E-Commerce Cart:** Reflects made-to-order custom pricing with category pre-selection directly into the inquiry form (including Gluten-Free spotlight pre-fill).
-- **Zero-Cost Serverless Inquiry Delivery:**
-  - Instant push notifications via **[ntfy.sh](https://ntfy.sh)** (`POST https://ntfy.sh/<topic>`)
-  - Email delivery via **[Web3Forms](https://web3forms.com)** in parallel (`Promise.allSettled`) with spam-blocking honeypot (`botcheck`)
-  - Direct **"Prefer to text directly? Open in SMS"** mobile fallback pre-filled with the customer's selections
-- **Local Pickup Logistics & Saturday Closure Validation:** Prominently highlights Mendota Heights pickup (`1627 Pamela Ln — local pickup only`), hours, and warns automatically if a Saturday pickup date is selected.
+- **v3 Airy Minimalist Layout + v5 Bold Proof Teal & Aqua Palette (Zero Orange):** Clean editorial typography (`Cormorant Garamond` + `DM Sans`) paired with Hannah's signature Proof teal (`#174447`) and aqua (`#65DFDF`) palette.
+- **Embedded Sanity Studio (`/studio`):** Phone-friendly, non-technical editing for:
+  - `siteSettings` (singleton): top no-walk-ins banner, allergen/kitchen disclaimer, pickup location label, Google Maps/Reviews & Facebook links, and business hours
+  - `heroCarousel` (singleton): swipeable featured hero slides with hotspot cropping
+  - `menuCategory` (list): sortable categories with multi-photo galleries, dietary tags, and featured items
+  - `orderFormConfig` (singleton): live open/paused toggle, deposit policy, dynamic dropdown options, allergy checkboxes, and placeholder text
+  - `review` (list): curated Google & Facebook reviews
+- **Interactive Frontend:** Persistent top announcement bar, touch-swipeable hero carousel, clickable menu categories opening a multi-photo gallery modal, prominent allergen disclosure above the order form and in the footer, Google Maps & reviews section, and dynamic custom order form backed by **Web3Forms** + **ntfy.sh** + direct pre-filled SMS fallback.
+- **Zero-Crash Fallback Seed Data:** Renders cleanly with Proof Home Bakery's local photography and copy before Sanity is connected or populated.
+
+## Environment Variables (`.env.local` / Vercel)
+
+Copy `.env.example` to `.env.local` or configure these in **Vercel → Project Settings → Environment Variables**:
+
+| Variable | Purpose |
+| --- | --- |
+| `NEXT_PUBLIC_SANITY_PROJECT_ID` | Sanity project ID from `https://www.sanity.io/manage` |
+| `NEXT_PUBLIC_SANITY_DATASET` | Sanity dataset name (default: `production`) |
+| `NEXT_PUBLIC_SANITY_API_VERSION` | Sanity API date version (default: `2025-01-01`) |
+| `SANITY_REVALIDATE_SECRET` | Server-only secret shared with your free Sanity Publish Webhook (`POST /api/revalidate`) for instant live updates |
+| `NEXT_PUBLIC_WEB3FORMS_KEY` | Web3Forms access key for email notifications |
+| `NEXT_PUBLIC_NTFY_TOPIC` | `ntfy.sh` push notification topic (default: `proof-bakery-alerts-9823`) |
+| `NEXT_PUBLIC_BAKERY_PHONE` | E.164 phone number for pre-filled `sms:` fallback |
 
 ## Local Development
 
 ```bash
 npm install
-cp .env.example .env.local
 npm run dev
 ```
 
-Build for production:
+Visit:
+- **Website:** `http://localhost:3000`
+- **Sanity Studio:** `http://localhost:3000/studio`
+
+## Production Build & Vercel Deployment
 
 ```bash
 npm run build
-npm run preview
+npm run start
 ```
 
-## Environment Variables (Vercel / `.env.local`)
-
-Copy `.env.example` to `.env.local` for local testing, or set these in **Vercel → Project Settings → Environment Variables**:
-
-| Variable | Purpose | Default Fallback |
-| --- | --- | --- |
-| `NEXT_PUBLIC_NTFY_TOPIC` | Instant push notification topic on `ntfy.sh` | `proof-bakery-alerts-9823` |
-| `NEXT_PUBLIC_WEB3FORMS_KEY` | Free Web3Forms access key for email delivery | `YOUR_WEB3FORMS_ACCESS_KEY` |
-| `NEXT_PUBLIC_BAKERY_PHONE` | Phone number (E.164) for pre-filled `sms:` fallback | `+16515550199` |
-
-## Deploying to Vercel
-
-Import this repository into Vercel with the default Vite preset:
-
-- **Framework Preset:** `Vite`
-- **Build Command:** `npm run build`
-- **Output Directory:** `dist`
+Deploy directly to Vercel with the **Next.js** framework preset. Remember to add your Vercel domain under **Sanity Manage → API → CORS Origins** with **Allow credentials** enabled so Hannah can sign in to `/studio`.

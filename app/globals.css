@@ -1,0 +1,76 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-serif: var(--font-cormorant), Georgia, Cambria, "Times New Roman", serif;
+  --font-sans: var(--font-dm-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+  /* Bolder v5 Proof Teal & Aqua Palette — Zero Orange */
+  --color-mist: #F7FAF9;
+  --color-mist-deep: #EAF4F3;
+  --color-mist-tint: #E5F2F1;
+  --color-surface: #FFFFFF;
+  --color-ink: #162C2E;
+  --color-slate-body: #3E5557;
+  --color-slate-muted: #4C6567;
+  --color-teal: #174447;
+  --color-teal-hover: #0F3134;
+  --color-teal-panel: #1C4A4D;
+  --color-teal-footer: #143336;
+  --color-teal-deepest: #0E2628;
+  --color-aqua: #65DFDF;
+  --color-aqua-hover: #88EFEF;
+  --color-aqua-soft: #DFF5F4;
+  --color-border-mist: #D5E7E5;
+  --color-border-strong: #BBD6D4;
+  --color-rose-alert: #9E2A47;
+  --color-rose-soft: #FDF2F5;
+  --color-rose-border: #EFC9D3;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 8.5rem;
+    font-family: var(--font-sans);
+    background-color: var(--color-mist);
+    color: var(--color-ink);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-serif);
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  button,
+  a,
+  input,
+  textarea,
+  select {
+    -webkit-tap-highlight-color: rgba(23, 68, 71, 0.14);
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-teal);
+  outline-offset: 2px;
+}
+
+@keyframes formHighlightTeal {
+  0% {
+    box-shadow: 0 0 0 0 rgba(101, 223, 223, 0.7);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(23, 68, 71, 0.18);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(23, 68, 71, 0);
+  }
+}
+
+.animate-form-highlight {
+  animation: formHighlightTeal 1.1s ease-out;
+}

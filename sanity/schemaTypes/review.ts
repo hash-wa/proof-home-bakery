@@ -13,6 +13,13 @@ export const review = defineType({
       validation: (Rule) => Rule.required(),
     }),
     defineField({
+      name: 'itemOrdered',
+      title: 'Item Ordered (Optional)',
+      description:
+        'What the customer ordered (e.g. "Gluten-Free Sufganiyot" or "Custom Birthday Cake"). Shows gently beside their name for authenticity.',
+      type: 'string',
+    }),
+    defineField({
       name: 'source',
       title: 'Review Platform',
       description: 'Where the customer left this review.',
@@ -46,14 +53,16 @@ export const review = defineType({
   preview: {
     select: {
       title: 'reviewerName',
+      itemOrdered: 'itemOrdered',
       source: 'source',
       rating: 'rating',
     },
-    prepare({ title, source, rating }) {
+    prepare({ title, itemOrdered, source, rating }) {
       const stars = typeof rating === 'number' ? '★'.repeat(Math.min(5, Math.max(1, rating))) : ''
+      const suffix = [source || 'Review', itemOrdered].filter(Boolean).join(' • ')
       return {
         title: title || 'Customer Review',
-        subtitle: `${stars} • ${source || 'Review'}`,
+        subtitle: `${stars} • ${suffix}`,
       }
     },
   },

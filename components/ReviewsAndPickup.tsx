@@ -24,6 +24,9 @@ export function ReviewsAndPickup({ reviews, siteSettings }: ReviewsAndPickupProp
             <p className="mt-4 text-sm leading-relaxed text-[#476062] sm:text-base">
               {siteSettings.aboutBody}
             </p>
+            <p className="mt-4 text-xs font-medium text-[#60797B]">
+              Registered Minnesota Cottage Food Producer · Mendota Heights, MN
+            </p>
           </div>
 
           <div className="lg:col-span-5">
@@ -121,6 +124,11 @@ export function ReviewsAndPickup({ reviews, siteSettings }: ReviewsAndPickupProp
                       <span className="font-semibold text-[#162C2E]">{rev.reviewerName}</span>
                       {' · '}
                       <span>{rev.source}</span>
+                      {rev.itemOrdered && (
+                        <span className="mt-0.5 block text-[11px] text-[#60797B]">
+                          Ordered {rev.itemOrdered}
+                        </span>
+                      )}
                     </footer>
                   </article>
                 )

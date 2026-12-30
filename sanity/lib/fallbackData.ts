@@ -281,6 +281,7 @@ export const FALLBACK_REVIEWS: ReviewItem[] = [
   {
     id: 'rev-1',
     reviewerName: 'Rachel M.',
+    itemOrdered: 'Gluten-Free Sufganiyot',
     source: 'Google',
     rating: 5,
     quote:
@@ -289,6 +290,7 @@ export const FALLBACK_REVIEWS: ReviewItem[] = [
   {
     id: 'rev-2',
     reviewerName: 'David K.',
+    itemOrdered: 'Honey Za’atar Challah',
     source: 'Facebook',
     rating: 5,
     quote:
@@ -297,6 +299,7 @@ export const FALLBACK_REVIEWS: ReviewItem[] = [
   {
     id: 'rev-3',
     reviewerName: 'Lauren S.',
+    itemOrdered: 'Dairy-Free German Chocolate Cake',
     source: 'Google',
     rating: 5,
     quote:

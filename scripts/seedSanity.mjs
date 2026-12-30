@@ -392,6 +392,7 @@ async function run() {
       _id: 'review-rachel-m',
       _type: 'review',
       reviewerName: 'Rachel M.',
+      itemOrdered: 'Gluten-Free Sufganiyot',
       source: 'Google',
       rating: 5,
       quote:
@@ -401,6 +402,7 @@ async function run() {
       _id: 'review-david-k',
       _type: 'review',
       reviewerName: 'David K.',
+      itemOrdered: 'Honey Za’atar Challah',
       source: 'Facebook',
       rating: 5,
       quote:
@@ -410,6 +412,7 @@ async function run() {
       _id: 'review-lauren-s',
       _type: 'review',
       reviewerName: 'Lauren S.',
+      itemOrdered: 'Dairy-Free German Chocolate Cake',
       source: 'Google',
       rating: 5,
       quote:

@@ -55,6 +55,7 @@ interface RawSanityBakeryPayload {
   reviews?: Array<{
     _id?: string
     reviewerName?: string
+    itemOrdered?: string
     source?: string
     rating?: number
     quote?: string
@@ -282,6 +283,7 @@ export async function getBakeryContent(): Promise<BakeryPageContent> {
       .map((r, idx) => ({
         id: r._id || `sanity-review-${idx}`,
         reviewerName: r.reviewerName!.trim(),
+        itemOrdered: r.itemOrdered?.trim() || undefined,
         source: r.source === 'Facebook' ? 'Facebook' : 'Google',
         rating: typeof r.rating === 'number' ? Math.min(5, Math.max(1, r.rating)) : 5,
         quote: r.quote!.trim(),

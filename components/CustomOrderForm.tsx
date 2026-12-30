@@ -360,13 +360,13 @@ export function CustomOrderForm({
       },
       {
         q: 'Where and when is local pickup?',
-        a: `${siteSettings.pickupLocationLabel}. Hours: ${siteSettings.businessHours
+        a: `${siteSettings.pickupLocationLabel}. Once your order is confirmed, Hannah texts you the exact Mendota Heights address and easy doorstep pickup details. Hours: ${siteSettings.businessHours
           .map((h) => `${h.day}: ${h.hours}`)
           .join(' • ')}. No walk-ins or shipping.`,
       },
       {
-        q: 'Are bakes safe for celiac or severe allergies?',
-        a: siteSettings.allergenDisclaimerBody,
+        q: 'How are gluten-free & allergy requests handled?',
+        a: `${siteSettings.allergenDisclaimerBody} Every allergy-friendly order is discussed with you personally before baking so you can review exact ingredients and decide what is right for your table.`,
       },
     ],
     [minLeadDays, config.depositPolicyText, siteSettings],
@@ -454,7 +454,9 @@ export function CustomOrderForm({
 
               <p className="mt-4 text-sm leading-relaxed text-[#476062] sm:text-base">
                 Thank you! Your request has been sent to Hannah. She reviews every custom bake
-                personally and will reply soon with a quote.
+                personally and typically replies within 24 hours (Sun–Fri) with a custom quote. Once
+                your order is confirmed, she&rsquo;ll text you the exact Mendota Heights address and
+                easy doorstep pickup instructions.
               </p>
 
               <dl className="mt-6 grid gap-4 border-y border-[#E3EFEE] py-5 text-sm sm:grid-cols-2">
@@ -949,34 +951,41 @@ export function CustomOrderForm({
                 </div>
               )}
 
-              {/* Clean Submit Row + Understated SMS Link */}
-              <div className="flex flex-col items-center gap-4 border-t border-[#E8F2F1] pt-6 sm:flex-row sm:justify-between">
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  aria-busy={isSubmitting}
-                  className="inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-full bg-[#174447] px-8 text-sm font-semibold text-white transition-colors hover:bg-[#0F3134] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-75 sm:w-auto"
-                >
-                  {isSubmitting ? (
-                    <>
-                      <Loader2 className="h-4 w-4 animate-spin text-[#65DFDF]" />
-                      <span>Sending request...</span>
-                    </>
-                  ) : (
-                    <>
-                      <Send className="h-4 w-4 text-[#65DFDF]" />
-                      <span>Send Bake Request</span>
-                    </>
-                  )}
-                </button>
+              {/* Clean Submit Row + Understated SMS Link + 24-Hour Zero-Commitment Promise */}
+              <div className="space-y-3 border-t border-[#E8F2F1] pt-6">
+                <div className="flex flex-col items-center gap-4 sm:flex-row sm:justify-between">
+                  <button
+                    type="submit"
+                    disabled={isSubmitting}
+                    aria-busy={isSubmitting}
+                    className="inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-full bg-[#174447] px-8 text-sm font-semibold text-white transition-colors hover:bg-[#0F3134] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-75 sm:w-auto"
+                  >
+                    {isSubmitting ? (
+                      <>
+                        <Loader2 className="h-4 w-4 animate-spin text-[#65DFDF]" />
+                        <span>Sending request...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Send className="h-4 w-4 text-[#65DFDF]" />
+                        <span>Send Bake Request</span>
+                      </>
+                    )}
+                  </button>
 
-                <a
-                  href={directSmsHref}
-                  className="inline-flex min-h-[40px] items-center gap-1.5 text-xs font-semibold text-[#174447] underline decoration-[#65DFDF] decoration-2 underline-offset-4 hover:text-[#0F3134]"
-                >
-                  <MessageSquareText className="h-3.5 w-3.5 shrink-0" />
-                  <span>Prefer to text directly? Open in SMS</span>
-                </a>
+                  <a
+                    href={directSmsHref}
+                    className="inline-flex min-h-[40px] items-center gap-1.5 text-xs font-semibold text-[#174447] underline decoration-[#65DFDF] decoration-2 underline-offset-4 hover:text-[#0F3134]"
+                  >
+                    <MessageSquareText className="h-3.5 w-3.5 shrink-0" />
+                    <span>Prefer to text directly? Open in SMS</span>
+                  </a>
+                </div>
+
+                <p className="text-center text-xs text-[#60797B] sm:text-left">
+                  Hannah personally replies within 24 hours (Sun–Fri). No payment or commitment
+                  until you approve your quote.
+                </p>
               </div>
             </form>
           )}

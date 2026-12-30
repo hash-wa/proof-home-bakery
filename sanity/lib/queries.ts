@@ -76,6 +76,7 @@ export const BAKERY_PAGE_QUERY = `{
   "reviews": *[_type == "review"] | order(_createdAt desc){
     _id,
     reviewerName,
+    itemOrdered,
     source,
     rating,
     quote

@@ -79,6 +79,7 @@ export interface OrderFormConfigData {
 export interface ReviewItem {
   id: string
   reviewerName: string
+  itemOrdered?: string
   source: 'Google' | 'Facebook'
   rating: number
   quote: string

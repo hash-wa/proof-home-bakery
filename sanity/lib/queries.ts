@@ -4,6 +4,19 @@ export const BAKERY_PAGE_QUERY = `{
     topBannerText,
     allergenDisclaimerTitle,
     allergenDisclaimerBody,
+    cottageFoodNotice,
+    aboutHeading,
+    aboutBody,
+    bakerPortrait{
+      ...,
+      asset->
+    },
+    seasonalBannerEnabled,
+    seasonalBadge,
+    seasonalTitle,
+    seasonalDescription,
+    seasonalCutoffNote,
+    seasonalCtaLabel,
     pickupLocationLabel,
     googleMapsUrl,
     googleReviewsUrl,
@@ -50,6 +63,11 @@ export const BAKERY_PAGE_QUERY = `{
   "orderFormConfig": *[_type == "orderFormConfig"][0]{
     acceptingOrders,
     pausedNoticeText,
+    minLeadDays,
+    blockedDates[]{
+      date,
+      reason
+    },
     depositPolicyText,
     categoryOptions,
     dietaryCheckboxOptions,

@@ -12,6 +12,7 @@ import { resolveSanityImageUrl } from './image'
 import { BAKERY_PAGE_QUERY } from './queries'
 import type {
   BakeryPageContent,
+  BlockedDateEntry,
   BusinessHourRow,
   HeroSlideItem,
   MenuCategoryData,
@@ -20,8 +21,12 @@ import type {
   SiteSettingsData,
 } from './types'
 
+interface RawSanitySiteSettings extends Partial<SiteSettingsData> {
+  bakerPortrait?: (SanityImageLike & { alt?: string }) | null
+}
+
 interface RawSanityBakeryPayload {
-  siteSettings?: Partial<SiteSettingsData> | null
+  siteSettings?: RawSanitySiteSettings | null
   heroCarousel?: {
     slides?: Array<{
       _key?: string
@@ -71,6 +76,16 @@ function cleanHours(rows: BusinessHourRow[] | null | undefined): BusinessHourRow
   return valid.length > 0 ? valid : FALLBACK_SITE_SETTINGS.businessHours
 }
 
+function cleanBlockedDates(rows: BlockedDateEntry[] | null | undefined): BlockedDateEntry[] {
+  if (!Array.isArray(rows) || rows.length === 0) return []
+  return rows
+    .filter((row) => typeof row?.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(row.date.trim()))
+    .map((row) => ({
+      date: row.date.trim(),
+      reason: row.reason?.trim() || undefined,
+    }))
+}
+
 export async function getBakeryContent(): Promise<BakeryPageContent> {
   let raw: RawSanityBakeryPayload | null = null
 
@@ -89,6 +104,10 @@ export async function getBakeryContent(): Promise<BakeryPageContent> {
   }
 
   const rawSettings = raw.siteSettings
+  const resolvedPortraitUrl = rawSettings?.bakerPortrait
+    ? resolveSanityImageUrl(rawSettings.bakerPortrait, '', 900)
+    : ''
+
   const siteSettings: SiteSettingsData = {
     topBannerEnabled:
       typeof rawSettings?.topBannerEnabled === 'boolean'
@@ -102,6 +121,35 @@ export async function getBakeryContent(): Promise<BakeryPageContent> {
     allergenDisclaimerBody: cleanString(
       rawSettings?.allergenDisclaimerBody,
       FALLBACK_SITE_SETTINGS.allergenDisclaimerBody,
+    ),
+    cottageFoodNotice: cleanString(
+      rawSettings?.cottageFoodNotice,
+      FALLBACK_SITE_SETTINGS.cottageFoodNotice,
+    ),
+    aboutHeading: cleanString(rawSettings?.aboutHeading, FALLBACK_SITE_SETTINGS.aboutHeading),
+    aboutBody: cleanString(rawSettings?.aboutBody, FALLBACK_SITE_SETTINGS.aboutBody),
+    bakerPortraitUrl: resolvedPortraitUrl || undefined,
+    bakerPortraitAlt: cleanString(
+      rawSettings?.bakerPortrait?.alt,
+      'Hannah Hofrichter of Proof Home Bakery in Mendota Heights, MN',
+    ),
+    seasonalBannerEnabled:
+      typeof rawSettings?.seasonalBannerEnabled === 'boolean'
+        ? rawSettings.seasonalBannerEnabled
+        : FALLBACK_SITE_SETTINGS.seasonalBannerEnabled,
+    seasonalBadge: cleanString(rawSettings?.seasonalBadge, FALLBACK_SITE_SETTINGS.seasonalBadge),
+    seasonalTitle: cleanString(rawSettings?.seasonalTitle, FALLBACK_SITE_SETTINGS.seasonalTitle),
+    seasonalDescription: cleanString(
+      rawSettings?.seasonalDescription,
+      FALLBACK_SITE_SETTINGS.seasonalDescription,
+    ),
+    seasonalCutoffNote: cleanString(
+      rawSettings?.seasonalCutoffNote,
+      FALLBACK_SITE_SETTINGS.seasonalCutoffNote,
+    ),
+    seasonalCtaLabel: cleanString(
+      rawSettings?.seasonalCtaLabel,
+      FALLBACK_SITE_SETTINGS.seasonalCtaLabel,
     ),
     pickupLocationLabel: cleanString(
       rawSettings?.pickupLocationLabel,
@@ -190,6 +238,13 @@ export async function getBakeryContent(): Promise<BakeryPageContent> {
     mappedCategories.length > 0 ? mappedCategories : FALLBACK_MENU_CATEGORIES
 
   const rawForm = raw.orderFormConfig
+  const parsedMinLead =
+    typeof rawForm?.minLeadDays === 'number' &&
+    Number.isFinite(rawForm.minLeadDays) &&
+    rawForm.minLeadDays >= 1
+      ? Math.min(30, Math.round(rawForm.minLeadDays))
+      : FALLBACK_ORDER_FORM_CONFIG.minLeadDays
+
   const orderFormConfig: OrderFormConfigData = {
     acceptingOrders:
       typeof rawForm?.acceptingOrders === 'boolean'
@@ -199,6 +254,8 @@ export async function getBakeryContent(): Promise<BakeryPageContent> {
       rawForm?.pausedNoticeText,
       FALLBACK_ORDER_FORM_CONFIG.pausedNoticeText,
     ),
+    minLeadDays: parsedMinLead,
+    blockedDates: cleanBlockedDates(rawForm?.blockedDates),
     depositPolicyText: cleanString(
       rawForm?.depositPolicyText,
       FALLBACK_ORDER_FORM_CONFIG.depositPolicyText,

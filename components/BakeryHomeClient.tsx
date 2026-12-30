@@ -1,12 +1,13 @@
 'use client'
 
 import { useCallback, useState } from 'react'
+import Image from 'next/image'
 import Link from 'next/link'
 import {
+  ArrowRight,
+  Calendar,
   Clock,
-  ExternalLink,
   Instagram,
-  MapPin,
   Menu,
   MessageCircle,
   Sparkles,
@@ -46,8 +47,13 @@ export function BakeryHomeClient({ content }: BakeryHomeClientProps) {
   }, [scrollToSection])
 
   const handleInquireCategory = useCallback(
-    (categoryTitle: string, dietaryTag?: string) => {
-      setPreselection({ category: categoryTitle, dietary: dietaryTag, nonce: Date.now() })
+    (categoryTitle: string, dietaryTag?: string, featuredItemName?: string) => {
+      setPreselection({
+        category: categoryTitle,
+        dietary: dietaryTag,
+        featuredItem: featuredItemName,
+        nonce: Date.now(),
+      })
       scrollToInquiry()
     },
     [scrollToInquiry],
@@ -61,6 +67,25 @@ export function BakeryHomeClient({ content }: BakeryHomeClientProps) {
     [scrollToInquiry],
   )
 
+  const handleSeasonalPreorder = useCallback(() => {
+    const seasonalFallbackCategory =
+      orderFormConfig.categoryOptions.find(
+        (opt) =>
+          opt.toLowerCase().includes('holiday') ||
+          opt.toLowerCase().includes('other') ||
+          opt.toLowerCase().includes('bespoke'),
+      ) ||
+      orderFormConfig.categoryOptions[orderFormConfig.categoryOptions.length - 1] ||
+      'Other / Custom Request'
+
+    setPreselection({
+      category: seasonalFallbackCategory,
+      featuredItem: siteSettings.seasonalTitle || 'Seasonal Pre-Order Special',
+      nonce: Date.now(),
+    })
+    scrollToInquiry()
+  }, [orderFormConfig.categoryOptions, siteSettings.seasonalTitle, scrollToInquiry])
+
   return (
     <div className="flex min-h-screen flex-col bg-[#F7FAF9] text-[#162C2E]">
       <a
@@ -70,120 +95,129 @@ export function BakeryHomeClient({ content }: BakeryHomeClientProps) {
         Skip to content
       </a>
 
-      {/* Sticky Top Announcement Bar + v3 Minimalist Header (v5 Bold Proof Teal & Aqua Palette) */}
-      <header className="sticky top-0 z-40">
-        {siteSettings.topBannerEnabled && siteSettings.topBannerText && (
-          <div
-            role="region"
-            aria-label="Bakery announcement"
-            className="bg-[#174447] px-3 py-2 text-center text-[11.5px] font-semibold tracking-wide text-[#EAF7F6] sm:px-6 sm:text-xs"
-          >
-            <p className="mx-auto flex max-w-6xl items-center justify-center gap-2 leading-snug">
-              <span
-                className="hidden h-2 w-2 shrink-0 rounded-full bg-[#65DFDF] sm:inline-block"
-                aria-hidden="true"
-              />
-              <span>{siteSettings.topBannerText}</span>
-            </p>
-          </div>
-        )}
+      {/* Top Announcement Bar — Visible immediately at top of page, scrolls naturally to keep mobile header slim */}
+      {siteSettings.topBannerEnabled && siteSettings.topBannerText && (
+        <div
+          role="region"
+          aria-label="Bakery announcement"
+          className="bg-[#174447] px-3 py-2 text-center text-[11.5px] font-semibold tracking-wide text-[#EAF7F6] sm:px-6 sm:text-xs"
+        >
+          <p className="mx-auto flex max-w-6xl items-center justify-center gap-2 leading-snug">
+            <span
+              className="hidden h-2 w-2 shrink-0 rounded-full bg-[#65DFDF] sm:inline-block"
+              aria-hidden="true"
+            />
+            <span>{siteSettings.topBannerText}</span>
+          </p>
+        </div>
+      )}
 
-        <div className="border-b border-[#D5E7E5] bg-white/95 backdrop-blur-md">
-          <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
-            <a href="#top" className="group flex items-center gap-3">
-              <img
-                src={BAKERY_STATIC_INFO.logoUrl}
-                alt="Proof Home Bakery official logo"
-                className="h-10 w-10 shrink-0 rounded-lg object-cover ring-1 ring-black/10 transition-transform duration-200 group-hover:scale-105"
-              />
-              <div className="leading-none">
-                <span className="block font-serif text-2xl font-bold tracking-tight text-[#162C2E]">
-                  {BAKERY_STATIC_INFO.name}
-                </span>
-                <span className="mt-0.5 block text-[10px] font-semibold tracking-[0.2em] text-[#4C6567] uppercase">
-                  Est. {BAKERY_STATIC_INFO.established} • {BAKERY_STATIC_INFO.owner}
-                </span>
-              </div>
+      {/* Slim Sticky v3 Minimalist Header (v5 Bold Proof Teal & Aqua Palette) */}
+      <header className="sticky top-0 z-40 border-b border-[#D5E7E5] bg-white/95 backdrop-blur-md">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-2.5 sm:px-6 sm:py-3 lg:px-8">
+          <a href="#top" className="group flex items-center gap-3">
+            <Image
+              src={BAKERY_STATIC_INFO.logoUrl}
+              alt="Proof Home Bakery official logo"
+              width={40}
+              height={40}
+              priority
+              className="h-10 w-10 shrink-0 rounded-lg object-cover ring-1 ring-black/10 transition-transform duration-200 group-hover:scale-105"
+            />
+            <div className="leading-none">
+              <span className="block font-serif text-xl font-bold tracking-tight text-[#162C2E] sm:text-2xl">
+                {BAKERY_STATIC_INFO.name}
+              </span>
+              <span className="mt-0.5 block text-[10px] font-semibold tracking-[0.2em] text-[#4C6567] uppercase">
+                Est. {BAKERY_STATIC_INFO.established} • {BAKERY_STATIC_INFO.owner}
+              </span>
+            </div>
+          </a>
+
+          <nav aria-label="Primary" className="hidden items-center gap-6 lg:flex">
+            <a
+              href="#specialties"
+              className="text-sm font-medium text-[#3E5557] transition-colors hover:text-[#174447]"
+            >
+              Our Menu
             </a>
+            <a
+              href="#how-it-works"
+              className="text-sm font-medium text-[#3E5557] transition-colors hover:text-[#174447]"
+            >
+              How It Works
+            </a>
+            <a
+              href="#story"
+              className="text-sm font-medium text-[#3E5557] transition-colors hover:text-[#174447]"
+            >
+              Meet Hannah
+            </a>
+            <a
+              href="#reviews"
+              className="text-sm font-medium text-[#3E5557] transition-colors hover:text-[#174447]"
+            >
+              Reviews &amp; Pickup
+            </a>
+            <a
+              href="#policies"
+              className="text-sm font-medium text-[#3E5557] transition-colors hover:text-[#174447]"
+            >
+              FAQ
+            </a>
+            <button
+              type="button"
+              onClick={scrollToInquiry}
+              className="inline-flex min-h-[42px] items-center rounded-full bg-[#174447] px-5 text-xs font-bold tracking-wider text-white uppercase shadow-xs transition-colors hover:bg-[#0F3134]"
+            >
+              Request a Bake
+            </button>
+          </nav>
 
-            <nav aria-label="Primary" className="hidden items-center gap-7 lg:flex">
-              <a
-                href="#specialties"
-                className="text-sm font-medium text-[#3E5557] transition-colors hover:text-[#174447]"
-              >
-                Our Menu
-              </a>
-              <a
-                href="#how-it-works"
-                className="text-sm font-medium text-[#3E5557] transition-colors hover:text-[#174447]"
-              >
-                How It Works
-              </a>
-              <a
-                href="#story"
-                className="text-sm font-medium text-[#3E5557] transition-colors hover:text-[#174447]"
-              >
-                Our Story
-              </a>
-              <a
-                href="#reviews"
-                className="text-sm font-medium text-[#3E5557] transition-colors hover:text-[#174447]"
-              >
-                Reviews &amp; Pickup
-              </a>
-              <button
-                type="button"
-                onClick={scrollToInquiry}
-                className="inline-flex min-h-[42px] items-center rounded-full bg-[#174447] px-5 text-xs font-bold tracking-wider text-white uppercase shadow-xs transition-colors hover:bg-[#0F3134]"
-              >
-                Request a Bake
-              </button>
+          <button
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={mobileOpen}
+            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#CFE3E1] bg-[#F7FAF9] text-[#162C2E] lg:hidden"
+          >
+            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
+
+        {mobileOpen && (
+          <div className="border-t border-[#D5E7E5] bg-white px-4 py-4 shadow-lg lg:hidden">
+            <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
+              {[
+                { label: 'Our Menu', href: '#specialties' },
+                { label: 'How Ordering Works', href: '#how-it-works' },
+                { label: 'Meet Hannah & Reviews', href: '#story' },
+                { label: 'Pickup Hours & Maps', href: '#pickup-hours' },
+                { label: 'Order Policies & FAQ', href: '#policies' },
+              ].map((link) => (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setMobileOpen(false)}
+                  className="flex min-h-[44px] items-center rounded-xl px-3 text-sm font-semibold text-[#162C2E] hover:bg-[#EAF4F3]"
+                >
+                  {link.label}
+                </a>
+              ))}
             </nav>
 
             <button
               type="button"
-              onClick={() => setMobileOpen((prev) => !prev)}
-              aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-              aria-expanded={mobileOpen}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#CFE3E1] bg-[#F7FAF9] text-[#162C2E] lg:hidden"
+              onClick={() => {
+                setMobileOpen(false)
+                scrollToInquiry()
+              }}
+              className="mt-3 flex min-h-[48px] w-full items-center justify-center rounded-full bg-[#174447] text-sm font-bold text-white"
             >
-              {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+              Request a Custom Bake
             </button>
           </div>
-
-          {mobileOpen && (
-            <div className="border-t border-[#D5E7E5] bg-white px-4 py-4 shadow-lg lg:hidden">
-              <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
-                {[
-                  { label: 'Our Menu', href: '#specialties' },
-                  { label: 'How Ordering Works', href: '#how-it-works' },
-                  { label: 'Hannah’s Story & Policies', href: '#story' },
-                  { label: 'Reviews & Pickup Hours', href: '#reviews' },
-                ].map((link) => (
-                  <a
-                    key={link.href}
-                    href={link.href}
-                    onClick={() => setMobileOpen(false)}
-                    className="flex min-h-[44px] items-center rounded-xl px-3 text-sm font-semibold text-[#162C2E] hover:bg-[#EAF4F3]"
-                  >
-                    {link.label}
-                  </a>
-                ))}
-              </nav>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileOpen(false)
-                  scrollToInquiry()
-                }}
-                className="mt-3 flex min-h-[48px] w-full items-center justify-center rounded-full bg-[#174447] text-sm font-bold text-white"
-              >
-                Request a Custom Bake
-              </button>
-            </div>
-          )}
-        </div>
+        )}
       </header>
 
       <main id="main-content" className="flex-1">
@@ -191,17 +225,66 @@ export function BakeryHomeClient({ content }: BakeryHomeClientProps) {
         <HeroCarousel
           slides={heroSlides}
           siteSettings={siteSettings}
+          reviewCount={reviews.length}
           onOpenInquiry={scrollToInquiry}
         />
 
-        {/* 2. v3 Clickable Menu Categories -> Opens Full Multi-Photo Gallery Modal */}
+        {/* Optional Seasonal / Holiday Pre-Order Spotlight (Toggleable from Sanity Studio) */}
+        {siteSettings.seasonalBannerEnabled && siteSettings.seasonalTitle && (
+          <section
+            aria-label="Seasonal holiday pre-order spotlight"
+            className="border-b border-[#D5E7E5] bg-[#F7FAF9] py-6 sm:py-8"
+          >
+            <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+              <div className="flex flex-col justify-between gap-5 rounded-[1.75rem] border border-[#174447]/20 bg-[#1C4A4D] p-6 text-white shadow-[0_18px_40px_-24px_rgba(20,51,54,0.45)] md:flex-row md:items-center sm:p-7">
+                <div className="max-w-2xl">
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    {siteSettings.seasonalBadge && (
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-[#65DFDF]/20 px-3 py-1 text-[11px] font-bold tracking-wider text-[#65DFDF] uppercase">
+                        <Sparkles className="h-3.5 w-3.5" />
+                        <span>{siteSettings.seasonalBadge}</span>
+                      </span>
+                    )}
+                    {siteSettings.seasonalCutoffNote && (
+                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#D2E8E7]">
+                        <Calendar className="h-3.5 w-3.5 text-[#65DFDF]" />
+                        <span>{siteSettings.seasonalCutoffNote}</span>
+                      </span>
+                    )}
+                  </div>
+
+                  <h2 className="mt-2.5 font-serif text-2xl font-semibold text-white sm:text-3xl">
+                    {siteSettings.seasonalTitle}
+                  </h2>
+
+                  {siteSettings.seasonalDescription && (
+                    <p className="mt-1.5 text-sm leading-relaxed text-[#D2E8E7]">
+                      {siteSettings.seasonalDescription}
+                    </p>
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleSeasonalPreorder}
+                  className="inline-flex min-h-[48px] shrink-0 items-center justify-center gap-2 rounded-full bg-[#65DFDF] px-6 text-sm font-bold text-[#0E2628] shadow-sm transition-colors hover:bg-[#88EFEF] active:scale-[0.99]"
+                >
+                  <span>{siteSettings.seasonalCtaLabel || 'Pre-Order Seasonal Special'}</span>
+                  <ArrowRight className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* 2. v3 Clickable Menu Categories -> Opens Mobile Bottom Sheet / Desktop Gallery Modal */}
         <MenuShowcase
           categories={menuCategories}
           onInquireCategory={handleInquireCategory}
         />
 
-        {/* 3. v3 Numbered 1 · 2 · 3 Ordering Steps + Dynamic Dietary Picker */}
-        <section id="how-it-works" className="bg-white py-16 sm:py-20">
+        {/* 3. v3 Numbered 1 · 2 · 3 Ordering Steps + Dynamic Dietary Quick-Picker */}
+        <section id="how-it-works" className="bg-white py-14 sm:py-20">
           <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
             <div className="text-center">
               <p className="text-xs font-bold tracking-[0.2em] text-[#174447] uppercase">
@@ -233,14 +316,14 @@ export function BakeryHomeClient({ content }: BakeryHomeClientProps) {
             {/* Dynamic Dietary & Allergy Quick-Picker Bar */}
             <div
               id="dietary"
-              className="mt-14 rounded-[1.75rem] border border-[#CFE3E1] bg-[#EAF4F3] p-6 text-center sm:p-8"
+              className="mt-12 rounded-[1.75rem] border border-[#CFE3E1] bg-[#EAF4F3] p-6 text-center sm:p-8"
             >
               <p className="text-xs font-bold tracking-[0.2em] text-[#174447] uppercase">
                 Custom Dietary &amp; Allergy Adaptations
               </p>
               <p className="mx-auto mt-2 max-w-xl text-sm text-[#3E5557]">
                 Tap any dietary requirement to pre-select it in the custom bake form—from
-                celiac-conscious Gluten-Free Sufganiyot to dairy-free celebration cakes.
+                Gluten-Free Sufganiyot to dairy-free celebration cakes.
               </p>
               <div className="mt-5 flex flex-wrap justify-center gap-2">
                 {orderFormConfig.dietaryCheckboxOptions.map((option) => (
@@ -258,85 +341,10 @@ export function BakeryHomeClient({ content }: BakeryHomeClientProps) {
           </div>
         </section>
 
-        {/* 4. v3 Side-by-Side Story & Order Policies */}
-        <section id="story" className="border-t border-[#D5E7E5] bg-white py-16 sm:py-20">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-            <div className="grid items-start gap-12 lg:grid-cols-12">
-              <div className="lg:col-span-6">
-                <p className="text-xs font-bold tracking-[0.2em] text-[#174447] uppercase">
-                  About {BAKERY_STATIC_INFO.owner}
-                </p>
-                <h2 className="mt-2 font-serif text-4xl font-semibold text-[#162C2E]">
-                  Rooted in Weekly Family Challah Since Childhood
-                </h2>
-                <p className="mt-4 text-sm leading-relaxed text-[#3E5557] sm:text-base">
-                  Hannah Hofrichter grew up braiding weekly challah beside her mom and grandmother.
-                  In 2016 she launched Proof Home Bakery in Mendota Heights after baking soft
-                  sandwich breads for her husband and neighbors—and soon grew through local
-                  word-of-mouth by fulfilling thoughtful dietary and allergy-friendly bakes that
-                  bring everyone back to the table.
-                </p>
-
-                <div className="mt-6 flex flex-wrap items-center gap-4 text-xs font-semibold text-[#174447]">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#DFF5F4] px-3.5 py-2 text-[#143739]">
-                    <MapPin className="h-3.5 w-3.5" />
-                    {siteSettings.pickupLocationLabel}
-                  </span>
-                  {siteSettings.googleMapsUrl && (
-                    <a
-                      href={siteSettings.googleMapsUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1 underline decoration-[#65DFDF] decoration-2 underline-offset-4 hover:text-[#0F3134]"
-                    >
-                      <span>View Area on Maps</span>
-                      <ExternalLink className="h-3.5 w-3.5" />
-                    </a>
-                  )}
-                </div>
-              </div>
-
-              <div id="policies" className="lg:col-span-6">
-                <p className="text-xs font-bold tracking-[0.2em] text-[#174447] uppercase">
-                  Good to Know Before Ordering
-                </p>
-                <div className="mt-4 divide-y divide-[#D5E7E5] border-y border-[#D5E7E5]">
-                  <div className="py-4">
-                    <h3 className="text-sm font-bold text-[#162C2E]">
-                      Pre-Order &amp; Deposit Policy
-                    </h3>
-                    <p className="mt-1 text-xs leading-relaxed text-[#3E5557]">
-                      {orderFormConfig.depositPolicyText}
-                    </p>
-                  </div>
-                  <div className="py-4">
-                    <h3 className="text-sm font-bold text-[#162C2E]">
-                      Scheduled Local Pickup Only
-                    </h3>
-                    <p className="mt-1 text-xs leading-relaxed text-[#3E5557]">
-                      {siteSettings.pickupLocationLabel}. As a registered Minnesota cottage home
-                      bakery, orders are picked up by appointment only—no walk-ins or shipping.
-                    </p>
-                  </div>
-                  <div className="py-4">
-                    <h3 className="text-sm font-bold text-[#162C2E]">
-                      Custom Pricing Per Request
-                    </h3>
-                    <p className="mt-1 text-xs leading-relaxed text-[#3E5557]">
-                      Every bake is quoted individually based on exact ingredients, specialty
-                      flours, and portion size before anything is booked on the calendar.
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* 5. Curated Google/Facebook Reviews + Pickup & Maps Section */}
+        {/* 4. Combined Trust Band: Editable Meet Hannah + Google/Facebook Reviews + Pickup & Maps */}
         <ReviewsAndPickup reviews={reviews} siteSettings={siteSettings} />
 
-        {/* 6. Prominent Allergen Notice + Sanity-Driven Dynamic Order Form */}
+        {/* 5. Prominent Allergen & Cottage Notice + Smart Order Form + Collapsible FAQ */}
         <CustomOrderForm
           config={orderFormConfig}
           siteSettings={siteSettings}
@@ -344,7 +352,7 @@ export function BakeryHomeClient({ content }: BakeryHomeClientProps) {
         />
       </main>
 
-      {/* Deep Proof Teal Footer with Repeated Allergen Notice */}
+      {/* Deep Proof Teal Footer with Repeated Allergen & MN Cottage Food Notice */}
       <footer className="bg-[#143336] text-[#EAF4F3]">
         <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
           {/* Repeated Allergen & Kitchen Notice in Footer */}
@@ -352,6 +360,7 @@ export function BakeryHomeClient({ content }: BakeryHomeClientProps) {
             <AllergenNotice
               title={siteSettings.allergenDisclaimerTitle}
               body={siteSettings.allergenDisclaimerBody}
+              cottageFoodNotice={siteSettings.cottageFoodNotice}
               variant="footer"
             />
           </div>
@@ -360,9 +369,11 @@ export function BakeryHomeClient({ content }: BakeryHomeClientProps) {
             {/* Brand */}
             <div className="md:col-span-5">
               <a href="#top" className="inline-flex items-center gap-3">
-                <img
+                <Image
                   src={BAKERY_STATIC_INFO.logoUrl}
                   alt="Proof Home Bakery official logo"
+                  width={44}
+                  height={44}
                   className="h-11 w-11 rounded-xl object-cover ring-1 ring-white/20"
                 />
                 <div>
@@ -408,7 +419,9 @@ export function BakeryHomeClient({ content }: BakeryHomeClientProps) {
                   return (
                     <div key={row.day} className="flex justify-between gap-3">
                       <dt className="text-[#CDE4E3]">{row.day}</dt>
-                      <dd className={isClosed ? 'font-bold text-[#F5B0C0]' : 'font-semibold text-white'}>
+                      <dd
+                        className={isClosed ? 'font-bold text-[#F5B0C0]' : 'font-semibold text-white'}
+                      >
                         {row.hours}
                       </dd>
                     </div>
@@ -427,13 +440,18 @@ export function BakeryHomeClient({ content }: BakeryHomeClientProps) {
                   </a>
                 </li>
                 <li>
+                  <a href="#story" className="hover:text-[#65DFDF]">
+                    Meet Hannah
+                  </a>
+                </li>
+                <li>
                   <a href="#reviews" className="hover:text-[#65DFDF]">
                     Reviews &amp; Pickup
                   </a>
                 </li>
                 <li>
-                  <a href="#story" className="hover:text-[#65DFDF]">
-                    Hannah&rsquo;s Story
+                  <a href="#policies" className="hover:text-[#65DFDF]">
+                    Order Policies &amp; FAQ
                   </a>
                 </li>
                 <li>

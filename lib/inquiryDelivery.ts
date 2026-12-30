@@ -14,6 +14,7 @@ export interface BakeInquiryPayloadInput {
   servings: string
   notes: string
   botcheck: boolean
+  formLoadedAt?: number
 }
 
 export interface InquiryDeliveryResult {

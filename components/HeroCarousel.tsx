@@ -1,16 +1,23 @@
 'use client'
 
 import { useCallback, useRef, useState } from 'react'
-import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react'
+import Image from 'next/image'
+import { ArrowRight, ChevronLeft, ChevronRight, Star } from 'lucide-react'
 import type { HeroSlideItem, SiteSettingsData } from '@/sanity/lib/types'
 
 interface HeroCarouselProps {
   slides: HeroSlideItem[]
   siteSettings: SiteSettingsData
+  reviewCount: number
   onOpenInquiry: () => void
 }
 
-export function HeroCarousel({ slides, siteSettings, onOpenInquiry }: HeroCarouselProps) {
+export function HeroCarousel({
+  slides,
+  siteSettings,
+  reviewCount,
+  onOpenInquiry,
+}: HeroCarouselProps) {
   const [activeIndex, setActiveIndex] = useState(0)
   const touchStartX = useRef<number | null>(null)
   const touchDeltaX = useRef<number>(0)
@@ -53,34 +60,30 @@ export function HeroCarousel({ slides, siteSettings, onOpenInquiry }: HeroCarous
 
   if (!activeSlide) return null
 
-  const hoursSummary = siteSettings.businessHours
-    .map((h) => `${h.day.replace('Sunday – Thursday', 'Sun–Thu').replace('Friday', 'Fri').replace('Saturday', 'Sat')}: ${h.hours.replace(':00 AM', ' AM').replace(':00 PM', ' PM')}`)
-    .join(' • ')
-
   return (
     <section
       id="top"
-      className="border-b border-[#D5E7E5] bg-gradient-to-b from-[#EAF4F3]/75 via-[#F7FAF9] to-white py-12 sm:py-16 lg:py-20"
+      className="border-b border-[#D5E7E5] bg-gradient-to-b from-[#EAF4F3]/75 via-[#F7FAF9] to-white py-10 sm:py-16 lg:py-18"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         {/* v3 Airy Two-Column Editorial Split with v5 Bold Teal & Aqua Palette */}
-        <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
-          {/* Left Editorial Copy (synced to active carousel slide) */}
+        <div className="grid items-center gap-9 lg:grid-cols-12 lg:gap-12">
+          {/* Left Editorial Copy */}
           <div className="min-w-0 lg:col-span-6">
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#BBD6D4] bg-[#DFF5F4] px-3.5 py-1.5 text-xs font-bold tracking-[0.14em] text-[#143739] uppercase">
-              <span>Cottage Home Bakery • Mendota Heights</span>
+            <div className="inline-flex max-w-full flex-wrap items-center gap-2 rounded-full border border-[#BBD6D4] bg-[#DFF5F4] px-3.5 py-1.5 text-[11px] font-bold tracking-[0.14em] text-[#143739] uppercase sm:text-xs">
+              <span>Mendota Heights, MN • Est. 2016</span>
             </div>
 
-            <h1 className="mt-5 font-serif text-4xl leading-[1.06] font-semibold text-[#162C2E] sm:text-5xl lg:text-[3.65rem]">
+            <h1 className="mt-4 font-serif text-4xl leading-[1.06] font-semibold text-[#162C2E] sm:text-5xl lg:text-[3.65rem]">
               {activeSlide.headline}
             </h1>
 
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-[#3E5557] sm:text-[1.05rem]">
+            <p className="mt-4 max-w-xl text-base leading-relaxed text-[#3E5557] sm:text-[1.05rem]">
               {activeSlide.subheadline}
             </p>
 
             {/* Primary & Secondary CTAs (Deep Proof Teal + Aqua Underline — Zero Orange) */}
-            <div className="mt-8 flex flex-wrap items-center gap-4">
+            <div className="mt-7 flex flex-wrap items-center gap-4">
               <button
                 type="button"
                 onClick={onOpenInquiry}
@@ -98,30 +101,29 @@ export function HeroCarousel({ slides, siteSettings, onOpenInquiry }: HeroCarous
               </a>
             </div>
 
-            {/* v3 Clean Inline Logistics Row */}
-            <div className="mt-10 grid gap-4 border-t border-[#D5E7E5] pt-6 text-xs text-[#4C6567] sm:grid-cols-3">
-              <div>
-                <span className="block font-bold tracking-wider text-[#174447] uppercase">
-                  Scheduled Pickup
-                </span>
-                <span className="mt-0.5 block leading-snug">
-                  {siteSettings.pickupLocationLabel}
-                </span>
-              </div>
-              <div>
-                <span className="block font-bold tracking-wider text-[#174447] uppercase">
-                  Hours
-                </span>
-                <span className="mt-0.5 block leading-snug">{hoursSummary}</span>
-              </div>
-              <div>
-                <span className="block font-bold tracking-wider text-[#174447] uppercase">
-                  Made to Order
-                </span>
-                <span className="mt-0.5 block leading-snug">
-                  Custom quoted per bake (no walk-ins or shelf stock)
-                </span>
-              </div>
+            {/* Compact Scannable Trust Strip (replaces redundant multi-column blocks) */}
+            <div className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[#D5E7E5] pt-5 text-xs font-medium text-[#3E5557]">
+              {reviewCount > 0 && (
+                <a
+                  href="#reviews"
+                  className="inline-flex items-center gap-1.5 font-bold text-[#174447] hover:underline"
+                >
+                  <Star className="h-3.5 w-3.5 fill-[#174447] text-[#174447]" />
+                  <span>5.0 Neighbor Reviews</span>
+                </a>
+              )}
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#65DFDF]" aria-hidden="true" />
+                <span>Allergy-Friendly Options</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#65DFDF]" aria-hidden="true" />
+                <span>{siteSettings.pickupLocationLabel.split('(')[0].trim()} Pickup Only</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5 font-bold text-[#9E2A47]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#9E2A47]" aria-hidden="true" />
+                <span>Closed Saturdays</span>
+              </span>
             </div>
           </div>
 
@@ -137,19 +139,22 @@ export function HeroCarousel({ slides, siteSettings, onOpenInquiry }: HeroCarous
               className="mx-auto w-full max-w-md lg:max-w-lg"
             >
               <div className="relative w-full overflow-hidden rounded-[2rem] border-2 border-[#CFE3E1] bg-white p-2.5 shadow-[0_24px_60px_-30px_rgba(22,44,46,0.3)] sm:p-3">
-                {/* Sliding Image Track */}
+                {/* Sliding Image Track using next/image */}
                 <div className="w-full overflow-hidden rounded-[1.5rem] bg-[#EAF4F3]">
                   <div
                     className="flex w-full transition-transform duration-500 ease-out"
                     style={{ transform: `translateX(-${currentIndex * 100}%)` }}
                   >
-                    {safeSlides.map((slide) => (
+                    {safeSlides.map((slide, idx) => (
                       <div key={slide.id} className="w-full min-w-full shrink-0 basis-full">
-                        <div className="aspect-square w-full overflow-hidden">
-                          <img
+                        <div className="relative aspect-square w-full overflow-hidden">
+                          <Image
                             src={slide.imageUrl}
                             alt={slide.alt}
-                            className="block h-full w-full object-cover select-none"
+                            fill
+                            priority={idx === 0}
+                            sizes="(max-width: 768px) 92vw, (max-width: 1200px) 46vw, 512px"
+                            className="object-cover select-none"
                             draggable={false}
                           />
                         </div>
@@ -158,7 +163,7 @@ export function HeroCarousel({ slides, siteSettings, onOpenInquiry }: HeroCarous
                   </div>
                 </div>
 
-                {/* Carousel Controls Bar beneath photo (never obscures photo edges or baked-in labels!) */}
+                {/* Carousel Controls Bar beneath photo */}
                 <div className="mt-3 flex items-center justify-between gap-3 px-1.5 pb-1">
                   <div className="min-w-0">
                     <p className="truncate text-xs font-semibold text-[#162C2E]">

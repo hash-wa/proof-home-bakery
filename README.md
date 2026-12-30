@@ -6,13 +6,13 @@ Mobile-first Next.js App Router website for **Proof Home Bakery**, a one-woman b
 
 - **v3 Airy Minimalist Layout + v5 Bold Proof Teal & Aqua Palette (Zero Orange):** Clean editorial typography (`Cormorant Garamond` + `DM Sans`) paired with Hannah's signature Proof teal (`#174447`) and aqua (`#65DFDF`) palette.
 - **Embedded Sanity Studio (`/studio`):** Phone-friendly, non-technical editing for:
-  - `siteSettings` (singleton): top no-walk-ins banner, allergen/kitchen disclaimer, pickup location label, Google Maps/Reviews & Facebook links, and business hours
+  - `siteSettings` (singleton): top no-walk-ins banner, allergen/kitchen disclaimer, Minnesota Cottage Food Law disclosure, editable About Hannah story & optional baker portrait, optional seasonal/holiday pre-order spotlight, pickup location label, Google Maps/Reviews & Facebook links, and business hours
   - `heroCarousel` (singleton): swipeable featured hero slides with hotspot cropping
-  - `menuCategory` (list): sortable categories with multi-photo galleries, dietary tags, and featured items
-  - `orderFormConfig` (singleton): live open/paused toggle, deposit policy, dynamic dropdown options, allergy checkboxes, and placeholder text
+  - `menuCategory` (list): sortable categories with multi-photo galleries, dietary tags, and tappable featured items
+  - `orderFormConfig` (singleton): live open/paused toggle, minimum notice lead days, blocked vacation/booked pickup dates, deposit policy, dynamic dropdown options, allergy checkboxes, and placeholder text
   - `review` (list): curated Google & Facebook reviews
-- **Interactive Frontend:** Persistent top announcement bar, touch-swipeable hero carousel, clickable menu categories opening a multi-photo gallery modal, prominent allergen disclosure above the order form and in the footer, Google Maps & reviews section, and dynamic custom order form backed by **Web3Forms** + **ntfy.sh** + direct pre-filled SMS fallback.
-- **Zero-Crash Fallback Seed Data:** Renders cleanly with Proof Home Bakery's local photography and copy before Sanity is connected or populated.
+- **Interactive Frontend & Local SEO:** Scroll-away top announcement bar with slim sticky header, `next/image` optimized touch-swipeable hero carousel, clickable menu categories opening a mobile bottom-sheet photo gallery with tap-to-prefill items, prominent allergen & MN Cottage Food disclosure above the order form and in the footer, combined About + Reviews + Pickup/Maps trust band, intent-first custom order form with quick quantity chips, collapsible FAQ accordion, dynamic `Bakery` JSON-LD structured data, `/robots.txt`, `/sitemap.xml`, and server-only `/api/inquire` delivery via **Web3Forms** + **ntfy.sh** + direct pre-filled SMS fallback.
+- **Zero-Crash Fallback Seed Data & One-Command Sanity Seeding:** Renders cleanly with Proof Home Bakery's local photography and copy before Sanity is connected, and includes `npm run seed:sanity` to populate Sanity Studio with all 6 local photos and starter content in one step.
 
 ## Environment Variables (`.env.local` / Vercel)
 

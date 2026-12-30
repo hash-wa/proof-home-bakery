@@ -174,39 +174,59 @@ async function sendWeb3FormsEmail(
   return true
 }
 
+function clampText(value: unknown, maxLen: number): string {
+  if (typeof value !== 'string') return ''
+  return value.trim().slice(0, maxLen)
+}
+
 export async function POST(req: NextRequest) {
   try {
     const raw = (await req.json()) as Partial<BakeInquiryPayloadInput>
 
-    // Silently neutralize honeypot bot submissions
+    // Silently neutralize honeypot bot submissions or sub-second automated POSTs
     if (raw?.botcheck === true) {
       return NextResponse.json({ succeeded: true, ntfySent: false, emailSent: false })
     }
 
+    if (
+      typeof raw?.formLoadedAt === 'number' &&
+      Number.isFinite(raw.formLoadedAt) &&
+      Date.now() - raw.formLoadedAt < 1200
+    ) {
+      return NextResponse.json({ succeeded: true, ntfySent: false, emailSent: false })
+    }
+
     const input: BakeInquiryPayloadInput = {
-      name: typeof raw?.name === 'string' ? raw.name.trim() : '',
-      email: typeof raw?.email === 'string' ? raw.email.trim() : '',
-      phone: typeof raw?.phone === 'string' ? raw.phone.trim() : '',
+      name: clampText(raw?.name, 120),
+      email: clampText(raw?.email, 160),
+      phone: clampText(raw?.phone, 40),
       preferredContact:
         raw?.preferredContact === 'Email' || raw?.preferredContact === 'Facebook Message'
           ? raw.preferredContact
           : 'Text',
-      selectedCategory:
-        typeof raw?.selectedCategory === 'string' ? raw.selectedCategory.trim() : '',
+      selectedCategory: clampText(raw?.selectedCategory, 120),
       dietaryNeeds: Array.isArray(raw?.dietaryNeeds)
-        ? raw.dietaryNeeds.filter((item): item is string => typeof item === 'string' && Boolean(item.trim()))
+        ? raw.dietaryNeeds
+            .filter((item): item is string => typeof item === 'string' && Boolean(item.trim()))
+            .slice(0, 20)
+            .map((item) => item.trim().slice(0, 60))
         : [],
-      otherDietaryText:
-        typeof raw?.otherDietaryText === 'string' ? raw.otherDietaryText.trim() : '',
-      pickupDate: typeof raw?.pickupDate === 'string' ? raw.pickupDate.trim() : '',
-      servings: typeof raw?.servings === 'string' ? raw.servings.trim() : '',
-      notes: typeof raw?.notes === 'string' ? raw.notes.trim() : '',
+      otherDietaryText: clampText(raw?.otherDietaryText, 300),
+      pickupDate: clampText(raw?.pickupDate, 20),
+      servings: clampText(raw?.servings, 160),
+      notes: clampText(raw?.notes, 2000),
       botcheck: false,
     }
 
-    if (!input.name || (!input.email && !input.phone) || !input.selectedCategory || !input.pickupDate || !input.servings) {
+    if (
+      !input.name ||
+      (!input.email && !input.phone) ||
+      !input.selectedCategory ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(input.pickupDate) ||
+      !input.servings
+    ) {
       return NextResponse.json(
-        { succeeded: false, message: 'Missing required custom bake inquiry fields.' },
+        { succeeded: false, message: 'Missing or invalid custom bake inquiry fields.' },
         { status: 400 },
       )
     }

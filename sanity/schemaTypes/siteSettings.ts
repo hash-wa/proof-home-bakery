@@ -9,7 +9,7 @@ export const siteSettings = defineType({
       name: 'topBannerEnabled',
       title: 'Show Top Announcement Bar',
       description:
-        'Turn this on to display the persistent top notice bar across the top of the website.',
+        'Turn this on to display the top notice bar across the top of the website.',
       type: 'boolean',
       initialValue: true,
     }),
@@ -40,6 +40,90 @@ export const siteSettings = defineType({
       initialValue:
         'While Proof Home Bakery proudly crafts gluten-free, dairy-free, vegan, and custom allergy-friendly bakes with strict cleaning protocols, all items are prepared in a shared home cottage kitchen that also processes wheat, dairy, eggs, soy, sesame, and tree nuts. We are NOT an exclusively gluten-free or allergen-free kitchen.',
       validation: (Rule) => Rule.required(),
+    }),
+    defineField({
+      name: 'cottageFoodNotice',
+      title: 'Minnesota Cottage Food Law Notice',
+      description:
+        'Standard Minnesota Cottage Food Producer disclosure shown alongside the allergy notice and in the footer.',
+      type: 'text',
+      rows: 2,
+      initialValue:
+        'These products are homemade and not subject to state inspection. Prepared by a registered Minnesota Cottage Food Producer.',
+    }),
+    defineField({
+      name: 'aboutHeading',
+      title: 'About Hannah — Section Heading',
+      description: 'Headline for Hannah’s story section on the homepage.',
+      type: 'string',
+      initialValue: 'Rooted in Weekly Family Challah Since Childhood',
+    }),
+    defineField({
+      name: 'aboutBody',
+      title: 'About Hannah — Story Bio',
+      description: 'Tell neighbors about how Proof Home Bakery started and your passion for custom baking.',
+      type: 'text',
+      rows: 5,
+      initialValue:
+        'Hannah Hofrichter grew up braiding weekly challah beside her mom and grandmother. In 2016 she launched Proof Home Bakery in Mendota Heights after baking soft sandwich breads for her husband and neighbors—and soon grew through local word-of-mouth by fulfilling thoughtful dietary and allergy-friendly bakes that bring everyone back to the table.',
+    }),
+    defineField({
+      name: 'bakerPortrait',
+      title: 'Baker Portrait or Kitchen Photo (Optional)',
+      description:
+        'Upload a warm photo of Hannah or hands braiding dough to display beside your story. Leave blank to keep a clean editorial layout.',
+      type: 'image',
+      options: { hotspot: true },
+      fields: [
+        defineField({
+          name: 'alt',
+          title: 'Photo Description (Alt Text)',
+          type: 'string',
+          initialValue: 'Hannah Hofrichter of Proof Home Bakery in Mendota Heights, MN',
+        }),
+      ],
+    }),
+    defineField({
+      name: 'seasonalBannerEnabled',
+      title: 'Show Seasonal / Holiday Pre-Order Spotlight?',
+      description:
+        'Turn this ON during holiday seasons (Hanukkah, Rosh Hashanah, Thanksgiving, etc.) to highlight special pre-orders right under the hero.',
+      type: 'boolean',
+      initialValue: false,
+    }),
+    defineField({
+      name: 'seasonalBadge',
+      title: 'Seasonal Spotlight Badge',
+      description: 'Short label like "Holiday Pre-Orders Open" or "Limited Seasonal Menu".',
+      type: 'string',
+      initialValue: 'Seasonal Pre-Orders Open',
+    }),
+    defineField({
+      name: 'seasonalTitle',
+      title: 'Seasonal Spotlight Heading',
+      description: 'For example: "Hanukkah Gluten-Free Sufganiyot & Holiday Challah".',
+      type: 'string',
+      initialValue: 'Holiday & Seasonal Custom Pre-Orders',
+    }),
+    defineField({
+      name: 'seasonalDescription',
+      title: 'Seasonal Spotlight Description',
+      type: 'text',
+      rows: 2,
+      initialValue:
+        'Reserve your holiday loaves, celebration cakes, and allergy-adapted seasonal treats early—slots fill quickly each season.',
+    }),
+    defineField({
+      name: 'seasonalCutoffNote',
+      title: 'Seasonal Cutoff / Scheduling Note',
+      type: 'string',
+      initialValue: 'Limited weekly baking slots — reserve early for holiday pickups.',
+    }),
+    defineField({
+      name: 'seasonalCtaLabel',
+      title: 'Seasonal Spotlight Button Text',
+      type: 'string',
+      initialValue: 'Reserve a Seasonal Bake',
     }),
     defineField({
       name: 'pickupLocationLabel',
@@ -109,7 +193,7 @@ export const siteSettings = defineType({
     prepare() {
       return {
         title: 'Site Settings & Hours',
-        subtitle: 'Announcement bar, allergy notice, pickup location, links & hours',
+        subtitle: 'Announcement bar, allergy & cottage notice, Hannah’s story, seasonal banner & hours',
       }
     },
   },

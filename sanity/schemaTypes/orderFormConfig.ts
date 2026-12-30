@@ -24,14 +24,57 @@ export const orderFormConfig = defineType({
         'Proof Home Bakery is currently booked up and temporarily paused for new custom bake requests. Please check back soon or follow Facebook & Instagram for reopening dates!',
     }),
     defineField({
+      name: 'minLeadDays',
+      title: 'Minimum Notice Required (Days)',
+      description:
+        'Minimum number of days ahead a customer must choose for pickup (for example, 3 means the earliest selectable date is 3 days from today).',
+      type: 'number',
+      initialValue: 3,
+      validation: (Rule) => Rule.required().integer().min(1).max(30),
+    }),
+    defineField({
+      name: 'blockedDates',
+      title: 'Booked / Unavailable Pickup Dates',
+      description:
+        'Add specific dates you are booked up, on vacation, or closed for holidays. Customers will see a friendly note if they pick one of these dates (Saturdays are already blocked automatically).',
+      type: 'array',
+      of: [
+        {
+          type: 'object',
+          name: 'blockedDateItem',
+          title: 'Unavailable Date',
+          fields: [
+            defineField({
+              name: 'date',
+              title: 'Date',
+              type: 'date',
+              validation: (Rule) => Rule.required(),
+            }),
+            defineField({
+              name: 'reason',
+              title: 'Short Reason (Optional)',
+              description: 'For example: "Fully booked" or "Holiday closure".',
+              type: 'string',
+            }),
+          ],
+          preview: {
+            select: {
+              title: 'date',
+              subtitle: 'reason',
+            },
+          },
+        },
+      ],
+    }),
+    defineField({
       name: 'depositPolicyText',
       title: 'Pickup & Deposit Policy',
       description:
-        'Displayed right beside/above the inquiry form so customers understand custom quotes, deposits, and lead times before submitting.',
+        'Displayed right beside the inquiry form so customers understand custom quotes, deposits, and lead times before submitting.',
       type: 'text',
       rows: 4,
       initialValue:
-        'Every order is baked fresh from scratch and custom-quoted based on your exact ingredients and dietary adaptations. Please allow 3–5 days notice for breads and pastries and 1–2 weeks for celebration cakes. Large or specialty allergen orders require a deposit to confirm your pickup date.',
+        'Every order is baked fresh from scratch and custom-quoted based on your exact ingredients and dietary adaptations. Please allow at least 3 days notice for breads/pastries and 1–2 weeks for celebration cakes. Large or specialty allergen orders require a deposit to confirm your pickup date.',
     }),
     defineField({
       name: 'categoryOptions',
@@ -76,7 +119,7 @@ export const orderFormConfig = defineType({
     prepare() {
       return {
         title: 'Custom Order Form & Policies',
-        subtitle: 'Toggle open/paused status, dropdown items, allergy checkboxes & deposit policy',
+        subtitle: 'Open/paused toggle, lead time, blocked dates, dropdown items & allergy checkboxes',
       }
     },
   },

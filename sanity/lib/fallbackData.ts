@@ -22,6 +22,18 @@ export const FALLBACK_SITE_SETTINGS: SiteSettingsData = {
   allergenDisclaimerTitle: 'Allergy & Kitchen Notice',
   allergenDisclaimerBody:
     'While Proof Home Bakery proudly crafts gluten-free, dairy-free, vegan, keto, paleo, and custom allergy-friendly bakes using careful cleaning and separation practices, all orders are baked in a shared cottage home kitchen that also handles wheat, dairy, eggs, soy, sesame, and tree nuts. We are NOT an exclusively gluten-free or allergen-free kitchen.',
+  cottageFoodNotice:
+    'These products are homemade and not subject to state inspection. Prepared by a registered Minnesota Cottage Food Producer.',
+  aboutHeading: 'Rooted in Weekly Family Challah Since Childhood',
+  aboutBody:
+    'Hannah Hofrichter grew up braiding weekly challah beside her mom and grandmother. In 2016 she launched Proof Home Bakery in Mendota Heights after baking soft sandwich breads for her husband and neighbors—and soon grew through local word-of-mouth by fulfilling thoughtful dietary and allergy-friendly bakes that bring everyone back to the table.',
+  seasonalBannerEnabled: false,
+  seasonalBadge: 'Seasonal Pre-Orders Open',
+  seasonalTitle: 'Holiday & Seasonal Custom Pre-Orders',
+  seasonalDescription:
+    'Reserve your holiday loaves, celebration cakes, and allergy-adapted seasonal treats early—slots fill quickly each season.',
+  seasonalCutoffNote: 'Limited weekly baking slots — reserve early for holiday pickups.',
+  seasonalCtaLabel: 'Reserve a Seasonal Bake',
   pickupLocationLabel: 'Mendota Heights, MN (Exact address sent upon order confirmation)',
   googleMapsUrl: 'https://maps.google.com/?q=Mendota+Heights,+MN',
   googleReviewsUrl:
@@ -241,8 +253,10 @@ export const FALLBACK_ORDER_FORM_CONFIG: OrderFormConfigData = {
   acceptingOrders: true,
   pausedNoticeText:
     'Proof Home Bakery is currently booked up and temporarily paused for new custom bake requests. Please check back soon or follow Facebook & Instagram for reopening announcements!',
+  minLeadDays: 3,
+  blockedDates: [],
   depositPolicyText:
-    'Every order is baked fresh from scratch and custom-quoted based on your ingredients and dietary adaptations. Please allow 3–5 days notice for breads/pastries and 1–2 weeks for celebration cakes. Large or specialty allergen orders require a deposit to reserve your baking date.',
+    'Every order is baked fresh from scratch and custom-quoted based on your ingredients and dietary adaptations. Please allow at least 3 days notice for breads/pastries and 1–2 weeks for celebration cakes. Large or specialty allergen orders require a deposit to reserve your baking date.',
   categoryOptions: [
     'Artisan Breads & Challah',
     'Custom Celebration Cakes',

@@ -6,6 +6,7 @@ import {
   Calendar,
   Check,
   CheckCircle2,
+  ChevronDown,
   Clock,
   Instagram,
   Loader2,
@@ -16,7 +17,6 @@ import {
   Phone,
   RotateCcw,
   Send,
-  ShieldCheck,
   Sparkles,
 } from 'lucide-react'
 import { AllergenNotice } from './AllergenNotice'
@@ -33,6 +33,7 @@ import {
 export interface OrderPreselection {
   category?: string
   dietary?: string
+  featuredItem?: string
   nonce: number
 }
 
@@ -64,6 +65,8 @@ interface FormErrors {
   pickupDate?: string
   servings?: string
 }
+
+const QUANTITY_PRESETS = ['1 Loaf', '1 Dozen', 'Cake (10–16)', 'Large Event (20+)'] as const
 
 function getLocalISODate(daysAhead = 1): string {
   const date = new Date()
@@ -102,6 +105,17 @@ export function CustomOrderForm({
     [config.dietaryCheckboxOptions],
   )
 
+  const minLeadDays = Math.max(1, config.minLeadDays || 3)
+  const minPickupDate = useMemo(() => getLocalISODate(minLeadDays), [minLeadDays])
+
+  const blockedDateMap = useMemo(() => {
+    const map = new Map<string, string | undefined>()
+    for (const entry of config.blockedDates || []) {
+      if (entry.date) map.set(entry.date, entry.reason)
+    }
+    return map
+  }, [config.blockedDates])
+
   const [values, setValues] = useState<FormValues>({
     name: '',
     email: '',
@@ -122,9 +136,10 @@ export function CustomOrderForm({
   const [submittedData, setSubmittedData] = useState<FormValues | null>(null)
   const [preselectBanner, setPreselectBanner] = useState<string | null>(null)
   const [isPulsing, setIsPulsing] = useState(false)
+  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0)
 
   const formCardRef = useRef<HTMLDivElement>(null)
-  const minPickupDate = useMemo(() => getLocalISODate(1), [])
+  const formLoadedAtRef = useRef<number>(Date.now())
   const bakeryPhone = useMemo(() => getBakeryPhone(), [])
 
   const directSmsHref = useMemo(
@@ -132,7 +147,11 @@ export function CustomOrderForm({
     [submittedData, values, bakeryPhone],
   )
 
-  // Match menu category or dietary selection from page clicks cleanly
+  useEffect(() => {
+    formLoadedAtRef.current = Date.now()
+  }, [])
+
+  // Handle pre-selection from Menu Categories, Featured Items, Dietary Strip, or Seasonal Spotlight
   useEffect(() => {
     if (!preselection) return
 
@@ -167,15 +186,25 @@ export function CustomOrderForm({
         parts.push(target)
       }
 
+      let nextNotes = prev.notes
+      if (preselection.featuredItem) {
+        const line = `Interested in: ${preselection.featuredItem}`
+        if (!prev.notes.includes(preselection.featuredItem)) {
+          nextNotes = prev.notes.trim() ? `${line}\n${prev.notes}` : `${line} — `
+        }
+        parts.push(preselection.featuredItem)
+      }
+
       return {
         ...prev,
         selectedCategory: nextCategory,
         dietaryNeeds: nextDietary,
+        notes: nextNotes,
       }
     })
 
     if (parts.length > 0) {
-      setPreselectBanner(`Pre-selected: ${parts.join(' + ')} — adjust any details below.`)
+      setPreselectBanner(`Pre-selected: ${parts.join(' • ')} — adjust any details below.`)
     }
 
     setIsPulsing(true)
@@ -184,6 +213,9 @@ export function CustomOrderForm({
   }, [preselection, categoryOptions, dietaryOptions])
 
   const saturdayWarning = isSaturdayDate(values.pickupDate)
+  const blockedDateReason = values.pickupDate ? blockedDateMap.get(values.pickupDate) : undefined
+  const isBlockedDate = Boolean(values.pickupDate && blockedDateMap.has(values.pickupDate))
+  const isTooSoonDate = Boolean(values.pickupDate && values.pickupDate < minPickupDate)
 
   const toggleDietary = (option: string) => {
     setValues((prev) => {
@@ -232,12 +264,19 @@ export function CustomOrderForm({
     } else if (isSaturdayDate(values.pickupDate)) {
       nextErrors.pickupDate =
         'Proof Home Bakery is closed on Saturdays. Please choose Friday (10 AM–4 PM) or Sunday–Thursday.'
+    } else if (blockedDateMap.has(values.pickupDate)) {
+      const reason = blockedDateMap.get(values.pickupDate)
+      nextErrors.pickupDate = reason
+        ? `Sorry, that date is unavailable (${reason}). Please choose another pickup date.`
+        : 'Sorry, that pickup date is already booked. Please choose another date.'
     } else if (values.pickupDate < minPickupDate) {
-      nextErrors.pickupDate = 'Please choose a future date so your order can be baked fresh.'
+      nextErrors.pickupDate = `Please choose a date at least ${minLeadDays} ${
+        minLeadDays === 1 ? 'day' : 'days'
+      } ahead so Hannah can bake fresh to order.`
     }
 
     if (!values.servings.trim()) {
-      nextErrors.servings = 'Please share an approximate quantity or number of servings.'
+      nextErrors.servings = 'Please pick a preset or enter an approximate quantity/servings.'
     }
 
     return nextErrors
@@ -265,7 +304,10 @@ export function CustomOrderForm({
     setIsSubmitting(true)
 
     try {
-      const result = await submitBakeInquiry(values)
+      const result = await submitBakeInquiry({
+        ...values,
+        formLoadedAt: formLoadedAtRef.current,
+      })
       if (!result.succeeded) {
         throw new Error('Both ntfy.sh and Web3Forms delivery failed.')
       }
@@ -287,6 +329,7 @@ export function CustomOrderForm({
     setSubmitError(null)
     setErrors({})
     setPreselectBanner(null)
+    formLoadedAtRef.current = Date.now()
     setValues({
       name: '',
       email: '',
@@ -308,17 +351,40 @@ export function CustomOrderForm({
     { value: 'Facebook Message', icon: MessageCircle, hint: 'Messenger DM' },
   ]
 
-  // Ensure a custom preselected category always appears cleanly in the dropdown
   const dropdownOptions = categoryOptions.includes(values.selectedCategory)
     ? categoryOptions
     : values.selectedCategory
       ? [values.selectedCategory, ...categoryOptions]
       : categoryOptions
 
+  const faqItems = useMemo(
+    () => [
+      {
+        q: 'How far in advance should I order?',
+        a: `Please allow at least ${minLeadDays} days notice for breads, scones, muffins, and donuts, and 1–2 weeks for custom celebration cakes or holiday specials.`,
+      },
+      {
+        q: 'How do custom quotes & deposits work?',
+        a: config.depositPolicyText,
+      },
+      {
+        q: 'Where and when is local pickup?',
+        a: `${siteSettings.pickupLocationLabel}. Hours: ${siteSettings.businessHours
+          .map((h) => `${h.day}: ${h.hours}`)
+          .join(' • ')}. No walk-ins or shipping.`,
+      },
+      {
+        q: 'Are bakes safe for celiac or severe allergies?',
+        a: `${siteSettings.allergenDisclaimerBody}`,
+      },
+    ],
+    [minLeadDays, config.depositPolicyText, siteSettings],
+  )
+
   const errorCount = Object.keys(errors).length
 
   return (
-    <section id="inquire" className="border-t border-[#D5E7E5] bg-white py-16 sm:py-20 lg:py-24">
+    <section id="inquire" className="border-t border-[#D5E7E5] bg-white py-14 sm:py-20">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         {/* Heading */}
         <div className="mx-auto max-w-2xl text-center">
@@ -331,33 +397,32 @@ export function CustomOrderForm({
             Request a Custom Bake
           </h2>
 
-          <p className="mt-3 text-base leading-relaxed text-[#3E5557]">
-            Share what you&rsquo;d like baked, any allergy or dietary preferences, and your
-            desired pickup date—Hannah reviews every request personally and replies with a custom
-            quote.
+          <p className="mt-2.5 text-base leading-relaxed text-[#3E5557]">
+            No payment is collected today—share what you&rsquo;re craving and Hannah will reply
+            personally with a custom quote and pickup availability.
           </p>
         </div>
 
-        {/* PROMINENT ALLERGEN / KITCHEN NOTICE DIRECTLY ABOVE THE FORM */}
+        {/* PROMINENT ALLERGEN + MN COTTAGE FOOD NOTICE DIRECTLY ABOVE THE FORM */}
         <div className="mx-auto mt-8 max-w-4xl">
           <AllergenNotice
             title={siteSettings.allergenDisclaimerTitle}
             body={siteSettings.allergenDisclaimerBody}
+            cottageFoodNotice={siteSettings.cottageFoodNotice}
             variant="form"
           />
         </div>
 
-        {/* Form + Policy / Quick Contact Split */}
+        {/* Form + Collapsible FAQ / Quick Contact Split */}
         <div className="mt-8 grid items-start gap-8 lg:grid-cols-12">
           {/* Main Inquiry Form Card */}
           <div
             ref={formCardRef}
-            className={`scroll-mt-32 rounded-[2rem] border border-[#CFE3E1] bg-[#F7FAF9] p-5 shadow-[0_20px_50px_-30px_rgba(22,44,46,0.22)] sm:p-8 lg:col-span-8 ${
+            className={`scroll-mt-24 rounded-[2rem] border border-[#CFE3E1] bg-[#F7FAF9] p-4 shadow-[0_20px_50px_-30px_rgba(22,44,46,0.22)] sm:p-7 lg:col-span-8 ${
               isPulsing ? 'animate-form-highlight' : ''
             }`}
           >
             {!config.acceptingOrders ? (
-              /* Gracefully Paused State (Editable from Sanity Studio!) */
               <div
                 role="status"
                 aria-live="polite"
@@ -397,7 +462,6 @@ export function CustomOrderForm({
                 </div>
               </div>
             ) : submittedData ? (
-              /* Clean Confirmation State */
               <div role="status" aria-live="polite" className="rounded-2xl bg-white p-6 sm:p-7">
                 <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
                   <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#DFF5F4] text-[#174447]">
@@ -495,7 +559,6 @@ export function CustomOrderForm({
                 noValidate
                 className="space-y-7 rounded-2xl bg-white p-5 sm:p-7"
               >
-                {/* Spam-blocking Honeypot Field */}
                 <input
                   type="checkbox"
                   name="botcheck"
@@ -537,171 +600,15 @@ export function CustomOrderForm({
                   </div>
                 )}
 
-                {/* GROUP 1: Contact Info */}
-                <fieldset className="space-y-4">
+                {/* GROUP 1: Order & Allergy Preferences FIRST (matches user intent immediately!) */}
+                <fieldset className="space-y-5">
                   <legend className="flex items-center gap-2.5 font-serif text-2xl font-semibold text-[#162C2E]">
                     <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#DFF5F4] font-sans text-xs font-bold text-[#174447]">
                       1
                     </span>
-                    Your Contact Info
+                    What Are You Craving?
                   </legend>
 
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <div className="sm:col-span-2">
-                      <label
-                        htmlFor="order-name"
-                        className="block text-sm font-semibold text-[#162C2E]"
-                      >
-                        Full Name <span className="text-[#9E2A47]">*</span>
-                      </label>
-                      <input
-                        id="order-name"
-                        type="text"
-                        autoComplete="name"
-                        placeholder="e.g., Sarah Cohen"
-                        value={values.name}
-                        onChange={(e) => {
-                          setValues((prev) => ({ ...prev, name: e.target.value }))
-                          setErrors((prev) => ({ ...prev, name: undefined }))
-                          setSubmitError(null)
-                        }}
-                        aria-invalid={Boolean(errors.name)}
-                        className={`mt-1.5 min-h-[46px] w-full rounded-xl border bg-[#F7FAF9] px-3.5 py-2.5 text-sm text-[#162C2E] placeholder:text-[#6B8284] focus:bg-white ${
-                          errors.name ? 'border-[#9E2A47]' : 'border-[#CFE3E1]'
-                        }`}
-                      />
-                      {errors.name && (
-                        <p className="mt-1 text-xs font-semibold text-[#9E2A47]">{errors.name}</p>
-                      )}
-                    </div>
-
-                    <div>
-                      <label
-                        htmlFor="order-email"
-                        className="block text-sm font-semibold text-[#162C2E]"
-                      >
-                        Email Address{' '}
-                        {values.preferredContact === 'Email' && (
-                          <span className="text-[#9E2A47]">*</span>
-                        )}
-                      </label>
-                      <input
-                        id="order-email"
-                        type="email"
-                        autoComplete="email"
-                        placeholder="you@example.com"
-                        value={values.email}
-                        onChange={(e) => {
-                          setValues((prev) => ({ ...prev, email: e.target.value }))
-                          setErrors((prev) => ({ ...prev, email: undefined, phone: undefined }))
-                          setSubmitError(null)
-                        }}
-                        aria-invalid={Boolean(errors.email)}
-                        className={`mt-1.5 min-h-[46px] w-full rounded-xl border bg-[#F7FAF9] px-3.5 py-2.5 text-sm text-[#162C2E] placeholder:text-[#6B8284] focus:bg-white ${
-                          errors.email ? 'border-[#9E2A47]' : 'border-[#CFE3E1]'
-                        }`}
-                      />
-                      {errors.email && (
-                        <p className="mt-1 text-xs font-semibold text-[#9E2A47]">{errors.email}</p>
-                      )}
-                    </div>
-
-                    <div>
-                      <label
-                        htmlFor="order-phone"
-                        className="block text-sm font-semibold text-[#162C2E]"
-                      >
-                        Phone Number{' '}
-                        {values.preferredContact === 'Text' && (
-                          <span className="text-[#9E2A47]">*</span>
-                        )}
-                      </label>
-                      <input
-                        id="order-phone"
-                        type="tel"
-                        autoComplete="tel"
-                        placeholder="(651) 555-0148"
-                        value={values.phone}
-                        onChange={(e) => {
-                          setValues((prev) => ({ ...prev, phone: e.target.value }))
-                          setErrors((prev) => ({ ...prev, phone: undefined, email: undefined }))
-                          setSubmitError(null)
-                        }}
-                        aria-invalid={Boolean(errors.phone)}
-                        className={`mt-1.5 min-h-[46px] w-full rounded-xl border bg-[#F7FAF9] px-3.5 py-2.5 text-sm text-[#162C2E] placeholder:text-[#6B8284] focus:bg-white ${
-                          errors.phone ? 'border-[#9E2A47]' : 'border-[#CFE3E1]'
-                        }`}
-                      />
-                      {errors.phone && (
-                        <p className="mt-1 text-xs font-semibold text-[#9E2A47]">{errors.phone}</p>
-                      )}
-                    </div>
-                  </div>
-
-                  <div>
-                    <span className="block text-sm font-semibold text-[#162C2E]">
-                      Preferred Contact Method
-                    </span>
-                    <div
-                      className="mt-2 grid grid-cols-1 gap-2.5 sm:grid-cols-3"
-                      role="radiogroup"
-                      aria-label="Preferred contact method"
-                    >
-                      {contactMethods.map(({ value, icon: Icon, hint }) => {
-                        const selected = values.preferredContact === value
-                        return (
-                          <label
-                            key={value}
-                            className={`flex min-h-[50px] cursor-pointer items-center gap-2.5 rounded-xl border px-3.5 py-2.5 transition-all ${
-                              selected
-                                ? 'border-[#174447] bg-[#EAF4F3] ring-1 ring-[#174447]/25'
-                                : 'border-[#CFE3E1] bg-white hover:border-[#174447]/60'
-                            }`}
-                          >
-                            <input
-                              type="radio"
-                              name="preferredContact"
-                              value={value}
-                              checked={selected}
-                              onChange={() =>
-                                setValues((prev) => ({ ...prev, preferredContact: value }))
-                              }
-                              className="sr-only"
-                            />
-                            <span
-                              className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${
-                                selected
-                                  ? 'bg-[#174447] text-[#65DFDF]'
-                                  : 'bg-[#DFF5F4] text-[#174447]'
-                              }`}
-                            >
-                              <Icon className="h-3.5 w-3.5" />
-                            </span>
-                            <span className="min-w-0 leading-tight">
-                              <span className="block text-sm font-semibold text-[#162C2E]">
-                                {value}
-                              </span>
-                              <span className="block text-[11px] text-[#4C6567]">{hint}</span>
-                            </span>
-                          </label>
-                        )
-                      })}
-                    </div>
-                  </div>
-                </fieldset>
-
-                <hr className="border-[#E2EFEE]" />
-
-                {/* GROUP 2: Sanity-Driven Category Dropdown & Dietary Checkboxes */}
-                <fieldset className="space-y-5">
-                  <legend className="flex items-center gap-2.5 font-serif text-2xl font-semibold text-[#162C2E]">
-                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#DFF5F4] font-sans text-xs font-bold text-[#174447]">
-                      2
-                    </span>
-                    Order &amp; Allergy Preferences
-                  </legend>
-
-                  {/* Dynamic Category Dropdown from orderFormConfig.categoryOptions */}
                   <div>
                     <label
                       htmlFor="order-category"
@@ -735,7 +642,7 @@ export function CustomOrderForm({
                     )}
                   </div>
 
-                  {/* Dynamic Allergy & Dietary Checkboxes from orderFormConfig.dietaryCheckboxOptions */}
+                  {/* Allergy & Dietary Checkboxes */}
                   <div>
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="block text-sm font-semibold text-[#162C2E]">
@@ -748,8 +655,7 @@ export function CustomOrderForm({
                       </span>
                     </div>
                     <p className="mt-1 text-xs text-[#4C6567]">
-                      Leave unchecked for standard recipes, or select every dietary need that
-                      applies.
+                      Tap any dietary needs (or leave blank for standard recipes).
                     </p>
 
                     <div className="mt-2.5 flex flex-wrap gap-2">
@@ -790,12 +696,13 @@ export function CustomOrderForm({
                         htmlFor="order-other-dietary"
                         className="block text-xs font-semibold text-[#3E5557]"
                       >
-                        Specific Single-Ingredient Eliminations or Allergy Notes (Optional)
+                        Specific Single-Ingredient Eliminations{' '}
+                        <span className="font-normal text-[#4C6567]">(Optional)</span>
                       </label>
                       <input
                         id="order-other-dietary"
                         type="text"
-                        placeholder="e.g., Sesame-free, soy-free, no coconut, mild cinnamon..."
+                        placeholder="e.g., Sesame-free, soy-free, no coconut..."
                         value={values.otherDietaryText}
                         onChange={(e) =>
                           setValues((prev) => ({ ...prev, otherDietaryText: e.target.value }))
@@ -808,14 +715,26 @@ export function CustomOrderForm({
 
                 <hr className="border-[#E2EFEE]" />
 
-                {/* GROUP 3: Pickup Date, Quantity & Custom Notes */}
+                {/* GROUP 2: Pickup Date (with Upfront Lead-Time & Blocked-Dates Guard) + Quick Quantity Chips */}
                 <fieldset className="space-y-4">
                   <legend className="flex items-center gap-2.5 font-serif text-2xl font-semibold text-[#162C2E]">
                     <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#DFF5F4] font-sans text-xs font-bold text-[#174447]">
-                      3
+                      2
                     </span>
-                    Pickup &amp; Bake Details
+                    Pickup Date &amp; Quantity
                   </legend>
+
+                  {/* Upfront Date Guidance Chip */}
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-[#D5E7E5] bg-[#F2F9F8] px-3.5 py-2 text-xs font-medium text-[#174447]">
+                    <span className="inline-flex items-center gap-1.5 font-bold">
+                      <Calendar className="h-3.5 w-3.5" />
+                      Requires {minLeadDays}+ days notice
+                    </span>
+                    <span aria-hidden="true">•</span>
+                    <span>Closed Saturdays</span>
+                    <span aria-hidden="true">•</span>
+                    <span>Friday pickup until 4 PM</span>
+                  </div>
 
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div>
@@ -835,9 +754,14 @@ export function CustomOrderForm({
                           setErrors((prev) => ({ ...prev, pickupDate: undefined }))
                           setSubmitError(null)
                         }}
-                        aria-invalid={Boolean(errors.pickupDate) || saturdayWarning}
+                        aria-invalid={
+                          Boolean(errors.pickupDate) ||
+                          saturdayWarning ||
+                          isBlockedDate ||
+                          isTooSoonDate
+                        }
                         className={`mt-1.5 min-h-[46px] w-full rounded-xl border bg-[#F7FAF9] px-3.5 py-2.5 text-sm text-[#162C2E] focus:bg-white ${
-                          errors.pickupDate || saturdayWarning
+                          errors.pickupDate || saturdayWarning || isBlockedDate || isTooSoonDate
                             ? 'border-[#9E2A47]'
                             : 'border-[#CFE3E1]'
                         }`}
@@ -849,6 +773,22 @@ export function CustomOrderForm({
                             Heads up: Proof Home Bakery is closed on Saturdays. Friday pickup runs
                             10 AM–4 PM!
                           </span>
+                        </p>
+                      )}
+                      {isBlockedDate && !saturdayWarning && !errors.pickupDate && (
+                        <p className="mt-1.5 flex items-start gap-1.5 text-xs font-semibold text-[#9E2A47]">
+                          <Calendar className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                          <span>
+                            That date is unavailable
+                            {blockedDateReason ? ` (${blockedDateReason})` : ''}. Please pick
+                            another date.
+                          </span>
+                        </p>
+                      )}
+                      {isTooSoonDate && !saturdayWarning && !isBlockedDate && !errors.pickupDate && (
+                        <p className="mt-1.5 text-xs font-semibold text-[#9E2A47]">
+                          Please pick a date at least {minLeadDays} days ahead so Hannah has time
+                          to bake fresh.
                         </p>
                       )}
                       {errors.pickupDate && (
@@ -865,10 +805,34 @@ export function CustomOrderForm({
                       >
                         Approx. Servings / Quantity <span className="text-[#9E2A47]">*</span>
                       </label>
+                      {/* One-Tap Quick Quantity Preset Chips */}
+                      <div className="mt-1.5 flex flex-wrap gap-1.5">
+                        {QUANTITY_PRESETS.map((preset) => {
+                          const active = values.servings === preset
+                          return (
+                            <button
+                              key={preset}
+                              type="button"
+                              onClick={() => {
+                                setValues((prev) => ({ ...prev, servings: preset }))
+                                setErrors((prev) => ({ ...prev, servings: undefined }))
+                                setSubmitError(null)
+                              }}
+                              className={`min-h-[32px] rounded-full border px-2.5 text-[11px] font-bold transition-colors ${
+                                active
+                                  ? 'border-[#174447] bg-[#174447] text-white'
+                                  : 'border-[#CFE3E1] bg-[#F7FAF9] text-[#2F4749] hover:border-[#174447]'
+                              }`}
+                            >
+                              {preset}
+                            </button>
+                          )
+                        })}
+                      </div>
                       <input
                         id="order-servings"
                         type="text"
-                        placeholder="e.g., 2 loaves, 1 dozen scones, or cake for 16"
+                        placeholder="Or type custom count (e.g., 2 loaves + 6 scones)"
                         value={values.servings}
                         onChange={(e) => {
                           setValues((prev) => ({ ...prev, servings: e.target.value }))
@@ -876,7 +840,7 @@ export function CustomOrderForm({
                           setSubmitError(null)
                         }}
                         aria-invalid={Boolean(errors.servings)}
-                        className={`mt-1.5 min-h-[46px] w-full rounded-xl border bg-[#F7FAF9] px-3.5 py-2.5 text-sm text-[#162C2E] placeholder:text-[#6B8284] focus:bg-white ${
+                        className={`mt-2 min-h-[44px] w-full rounded-xl border bg-[#F7FAF9] px-3.5 py-2 text-sm text-[#162C2E] placeholder:text-[#6B8284] focus:bg-white ${
                           errors.servings ? 'border-[#9E2A47]' : 'border-[#CFE3E1]'
                         }`}
                       />
@@ -893,16 +857,171 @@ export function CustomOrderForm({
                       htmlFor="order-notes"
                       className="block text-sm font-semibold text-[#162C2E]"
                     >
-                      Flavor, Design &amp; Custom Notes
+                      Flavor, Design &amp; Custom Notes{' '}
+                      <span className="font-normal text-[#4C6567]">(Optional)</span>
                     </label>
                     <textarea
                       id="order-notes"
-                      rows={4}
+                      rows={3}
                       placeholder={config.customNotePlaceholder}
                       value={values.notes}
                       onChange={(e) => setValues((prev) => ({ ...prev, notes: e.target.value }))}
                       className="mt-1.5 w-full rounded-xl border border-[#CFE3E1] bg-[#F7FAF9] px-3.5 py-3 text-sm leading-relaxed text-[#162C2E] placeholder:text-[#6B8284] focus:bg-white"
                     />
+                  </div>
+                </fieldset>
+
+                <hr className="border-[#E2EFEE]" />
+
+                {/* GROUP 3: Contact Info with Dynamic (Optional) Clarity */}
+                <fieldset className="space-y-4">
+                  <legend className="flex items-center gap-2.5 font-serif text-2xl font-semibold text-[#162C2E]">
+                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#DFF5F4] font-sans text-xs font-bold text-[#174447]">
+                      3
+                    </span>
+                    How Should Hannah Reply?
+                  </legend>
+
+                  <div
+                    className="grid grid-cols-1 gap-2.5 sm:grid-cols-3"
+                    role="radiogroup"
+                    aria-label="Preferred contact method"
+                  >
+                    {contactMethods.map(({ value, icon: Icon, hint }) => {
+                      const selected = values.preferredContact === value
+                      return (
+                        <label
+                          key={value}
+                          className={`flex min-h-[50px] cursor-pointer items-center gap-2.5 rounded-xl border px-3.5 py-2.5 transition-all ${
+                            selected
+                              ? 'border-[#174447] bg-[#EAF4F3] ring-1 ring-[#174447]/25'
+                              : 'border-[#CFE3E1] bg-white hover:border-[#174447]/60'
+                          }`}
+                        >
+                          <input
+                            type="radio"
+                            name="preferredContact"
+                            value={value}
+                            checked={selected}
+                            onChange={() =>
+                              setValues((prev) => ({ ...prev, preferredContact: value }))
+                            }
+                            className="sr-only"
+                          />
+                          <span
+                            className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${
+                              selected
+                                ? 'bg-[#174447] text-[#65DFDF]'
+                                : 'bg-[#DFF5F4] text-[#174447]'
+                            }`}
+                          >
+                            <Icon className="h-3.5 w-3.5" />
+                          </span>
+                          <span className="min-w-0 leading-tight">
+                            <span className="block text-sm font-semibold text-[#162C2E]">
+                              {value}
+                            </span>
+                            <span className="block text-[11px] text-[#4C6567]">{hint}</span>
+                          </span>
+                        </label>
+                      )
+                    })}
+                  </div>
+
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div className="sm:col-span-2">
+                      <label
+                        htmlFor="order-name"
+                        className="block text-sm font-semibold text-[#162C2E]"
+                      >
+                        Full Name <span className="text-[#9E2A47]">*</span>
+                      </label>
+                      <input
+                        id="order-name"
+                        type="text"
+                        autoComplete="name"
+                        placeholder="e.g., Sarah Cohen"
+                        value={values.name}
+                        onChange={(e) => {
+                          setValues((prev) => ({ ...prev, name: e.target.value }))
+                          setErrors((prev) => ({ ...prev, name: undefined }))
+                          setSubmitError(null)
+                        }}
+                        aria-invalid={Boolean(errors.name)}
+                        className={`mt-1.5 min-h-[46px] w-full rounded-xl border bg-[#F7FAF9] px-3.5 py-2.5 text-sm text-[#162C2E] placeholder:text-[#6B8284] focus:bg-white ${
+                          errors.name ? 'border-[#9E2A47]' : 'border-[#CFE3E1]'
+                        }`}
+                      />
+                      {errors.name && (
+                        <p className="mt-1 text-xs font-semibold text-[#9E2A47]">{errors.name}</p>
+                      )}
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="order-phone"
+                        className="block text-sm font-semibold text-[#162C2E]"
+                      >
+                        Phone Number{' '}
+                        {values.preferredContact === 'Text' ? (
+                          <span className="text-[#9E2A47]">*</span>
+                        ) : (
+                          <span className="font-normal text-[#4C6567]">(Optional)</span>
+                        )}
+                      </label>
+                      <input
+                        id="order-phone"
+                        type="tel"
+                        autoComplete="tel"
+                        placeholder="(651) 555-0148"
+                        value={values.phone}
+                        onChange={(e) => {
+                          setValues((prev) => ({ ...prev, phone: e.target.value }))
+                          setErrors((prev) => ({ ...prev, phone: undefined, email: undefined }))
+                          setSubmitError(null)
+                        }}
+                        aria-invalid={Boolean(errors.phone)}
+                        className={`mt-1.5 min-h-[46px] w-full rounded-xl border bg-[#F7FAF9] px-3.5 py-2.5 text-sm text-[#162C2E] placeholder:text-[#6B8284] focus:bg-white ${
+                          errors.phone ? 'border-[#9E2A47]' : 'border-[#CFE3E1]'
+                        }`}
+                      />
+                      {errors.phone && (
+                        <p className="mt-1 text-xs font-semibold text-[#9E2A47]">{errors.phone}</p>
+                      )}
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="order-email"
+                        className="block text-sm font-semibold text-[#162C2E]"
+                      >
+                        Email Address{' '}
+                        {values.preferredContact === 'Email' ? (
+                          <span className="text-[#9E2A47]">*</span>
+                        ) : (
+                          <span className="font-normal text-[#4C6567]">(Optional)</span>
+                        )}
+                      </label>
+                      <input
+                        id="order-email"
+                        type="email"
+                        autoComplete="email"
+                        placeholder="you@example.com"
+                        value={values.email}
+                        onChange={(e) => {
+                          setValues((prev) => ({ ...prev, email: e.target.value }))
+                          setErrors((prev) => ({ ...prev, email: undefined, phone: undefined }))
+                          setSubmitError(null)
+                        }}
+                        aria-invalid={Boolean(errors.email)}
+                        className={`mt-1.5 min-h-[46px] w-full rounded-xl border bg-[#F7FAF9] px-3.5 py-2.5 text-sm text-[#162C2E] placeholder:text-[#6B8284] focus:bg-white ${
+                          errors.email ? 'border-[#9E2A47]' : 'border-[#CFE3E1]'
+                        }`}
+                      />
+                      {errors.email && (
+                        <p className="mt-1 text-xs font-semibold text-[#9E2A47]">{errors.email}</p>
+                      )}
+                    </div>
                   </div>
                 </fieldset>
 
@@ -942,7 +1061,7 @@ export function CustomOrderForm({
                 <div className="space-y-3.5 border-t border-[#E2EFEE] pt-5">
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <p className="text-xs leading-relaxed text-[#4C6567]">
-                      No payment collected today—Hannah replies personally with your custom quote.
+                      No payment due now—Hannah confirms pricing before booking.
                     </p>
                     <button
                       type="submit"
@@ -981,37 +1100,59 @@ export function CustomOrderForm({
             )}
           </div>
 
-          {/* Right Companion Sidebar: Editable Deposit Policy + Direct Messaging */}
+          {/* Right Companion Sidebar: Compact Collapsible FAQ Accordion + Direct Messaging */}
           <aside className="space-y-5 lg:col-span-4">
-            {/* Editable Pickup & Deposit Policy Card (from orderFormConfig.depositPolicyText) */}
-            <div className="rounded-[1.5rem] border border-[#CFE3E1] bg-[#EAF4F3] p-6">
-              <div className="flex items-center gap-2.5 text-[#174447]">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-[#174447] ring-1 ring-[#CFE3E1]">
-                  <ShieldCheck className="h-4 w-4" />
-                </span>
-                <div>
-                  <p className="text-[11px] font-bold tracking-wider uppercase">Before You Order</p>
-                  <h3 className="font-serif text-xl font-semibold text-[#162C2E]">
-                    Pickup &amp; Deposit Policy
-                  </h3>
-                </div>
-              </div>
-              <p className="mt-3.5 text-sm leading-relaxed text-[#2F4749]">
-                {config.depositPolicyText}
+            {/* Compact Collapsible FAQ & Order Policies Accordion */}
+            <div
+              id="policies"
+              className="scroll-mt-24 rounded-[1.5rem] border border-[#CFE3E1] bg-[#EAF4F3] p-5 sm:p-6"
+            >
+              <p className="text-[11px] font-bold tracking-wider text-[#174447] uppercase">
+                Order Policies &amp; FAQ
               </p>
+              <h3 className="mt-0.5 font-serif text-2xl font-semibold text-[#162C2E]">
+                Good to Know
+              </h3>
+
+              <div className="mt-4 divide-y divide-[#CFE3E1] rounded-2xl border border-[#CFE3E1] bg-white">
+                {faqItems.map((item, idx) => {
+                  const isOpen = openFaqIndex === idx
+                  return (
+                    <div key={item.q}>
+                      <button
+                        type="button"
+                        onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
+                        aria-expanded={isOpen}
+                        className="flex min-h-[48px] w-full items-center justify-between gap-3 px-4 py-3 text-left text-xs font-bold text-[#162C2E] transition-colors hover:text-[#174447]"
+                      >
+                        <span>{item.q}</span>
+                        <ChevronDown
+                          className={`h-4 w-4 shrink-0 text-[#174447] transition-transform duration-200 ${
+                            isOpen ? 'rotate-180' : ''
+                          }`}
+                        />
+                      </button>
+                      {isOpen && (
+                        <div className="px-4 pb-3.5 text-xs leading-relaxed text-[#3E5557]">
+                          {item.a}
+                        </div>
+                      )}
+                    </div>
+                  )
+                })}
+              </div>
             </div>
 
             {/* Direct Contact / SMS / Social Card */}
-            <div className="rounded-[1.5rem] border border-[#CFE3E1] bg-white p-6 shadow-2xs">
+            <div className="rounded-[1.5rem] border border-[#CFE3E1] bg-white p-5 shadow-2xs sm:p-6">
               <p className="text-xs font-bold tracking-wider text-[#174447] uppercase">
                 Quick Contact
               </p>
               <h3 className="mt-1 font-serif text-2xl font-semibold text-[#162C2E]">
                 Prefer to message directly?
               </h3>
-              <p className="mt-2 text-sm leading-relaxed text-[#3E5557]">
-                Most local neighbors reach Hannah via text, Facebook, or Instagram—tap below to
-                say hello.
+              <p className="mt-1.5 text-xs leading-relaxed text-[#3E5557]">
+                Most local neighbors reach Hannah via text, Facebook, or Instagram.
               </p>
 
               <div className="mt-4 space-y-2.5">
@@ -1061,7 +1202,7 @@ export function CustomOrderForm({
                     href="#pickup-hours"
                     className="font-bold text-[#174447] underline underline-offset-2"
                   >
-                    See full hours
+                    See pickup hours
                   </a>
                 </span>
               </div>

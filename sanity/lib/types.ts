@@ -1,29 +1,11 @@
-export interface SanityImageObject {
-  _type?: 'image'
-  asset?: {
-    _ref?: string
-    _type?: 'reference'
-    url?: string
-  }
-  hotspot?: {
-    x: number
-    y: number
-    height: number
-    width: number
-  }
-  crop?: {
-    top: number
-    bottom: number
-    left: number
-    right: number
-  }
-  alt?: string
-  caption?: string
-}
-
 export interface BusinessHourRow {
   day: string
   hours: string
+}
+
+export interface BlockedDateEntry {
+  date: string
+  reason?: string
 }
 
 export interface SiteSettingsData {
@@ -31,6 +13,17 @@ export interface SiteSettingsData {
   topBannerText: string
   allergenDisclaimerTitle: string
   allergenDisclaimerBody: string
+  cottageFoodNotice: string
+  aboutHeading: string
+  aboutBody: string
+  bakerPortraitUrl?: string
+  bakerPortraitAlt?: string
+  seasonalBannerEnabled: boolean
+  seasonalBadge: string
+  seasonalTitle: string
+  seasonalDescription: string
+  seasonalCutoffNote: string
+  seasonalCtaLabel: string
   pickupLocationLabel: string
   googleMapsUrl: string
   googleReviewsUrl: string
@@ -75,6 +68,8 @@ export interface MenuCategoryData {
 export interface OrderFormConfigData {
   acceptingOrders: boolean
   pausedNoticeText: string
+  minLeadDays: number
+  blockedDates: BlockedDateEntry[]
   depositPolicyText: string
   categoryOptions: string[]
   dietaryCheckboxOptions: string[]

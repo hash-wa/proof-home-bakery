@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import { ArrowRight, ChevronLeft, ChevronRight, X } from 'lucide-react'
 import type { MenuCategoryData } from '@/sanity/lib/types'
@@ -13,6 +13,24 @@ interface MenuShowcaseProps {
 export function MenuShowcase({ categories, onInquireCategory }: MenuShowcaseProps) {
   const [modalCategory, setModalCategory] = useState<MenuCategoryData | null>(null)
   const [modalPhotoIdx, setModalPhotoIdx] = useState(0)
+  const [canScrollLeft, setCanScrollLeft] = useState(false)
+  const [canScrollRight, setCanScrollRight] = useState(true)
+
+  const railRef = useRef<HTMLDivElement>(null)
+  const isScrollableDesktop = categories.length > 4
+
+  const updateScrollButtons = useCallback(() => {
+    const el = railRef.current
+    if (!el) return
+    setCanScrollLeft(el.scrollLeft > 8)
+    setCanScrollRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 8)
+  }, [])
+
+  useEffect(() => {
+    updateScrollButtons()
+    window.addEventListener('resize', updateScrollButtons)
+    return () => window.removeEventListener('resize', updateScrollButtons)
+  }, [updateScrollButtons, categories.length])
 
   useEffect(() => {
     if (!modalCategory) return
@@ -34,6 +52,16 @@ export function MenuShowcase({ categories, onInquireCategory }: MenuShowcaseProp
     }
   }, [modalCategory])
 
+  const scrollRail = (direction: 'prev' | 'next') => {
+    const el = railRef.current
+    if (!el) return
+    const step = Math.max(260, Math.round(el.clientWidth * 0.78))
+    el.scrollBy({
+      left: direction === 'next' ? step : -step,
+      behavior: 'smooth',
+    })
+  }
+
   const openCategoryDetail = (category: MenuCategoryData) => {
     setModalCategory(category)
     setModalPhotoIdx(0)
@@ -42,53 +70,102 @@ export function MenuShowcase({ categories, onInquireCategory }: MenuShowcaseProp
   return (
     <section
       id="specialties"
-      className="border-b border-[#E3EFEE] bg-[#F7FAF9] py-16 sm:py-24"
+      className="overflow-x-clip border-b border-[#E3EFEE] bg-[#F7FAF9] py-14 sm:py-18"
     >
-      <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-        {/* Quiet Editorial Section Header */}
-        <div className="mx-auto max-w-xl text-center">
-          <p className="text-[11px] font-bold tracking-[0.22em] text-[#174447] uppercase">
-            Baked Fresh to Order
-          </p>
-          <h2 className="mt-2 font-serif text-4xl font-semibold text-[#162C2E] sm:text-5xl">
-            Our Menu
-          </h2>
-          <p className="mt-3 text-sm leading-relaxed text-[#476062] sm:text-base">
-            Every order is custom-quoted and adaptable for gluten-free, dairy-free, vegan, keto,
-            or single-ingredient allergies. Tap any category to browse photos and items.
-          </p>
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        {/* Clean Editorial Header + Quiet Scroll Arrows (Hidden on Desktop when <= 4 fit in 1 row) */}
+        <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
+          <div className="max-w-xl">
+            <p className="text-[11px] font-bold tracking-[0.22em] text-[#174447] uppercase">
+              Baked Fresh to Order
+            </p>
+            <h2 className="mt-1.5 font-serif text-4xl font-semibold text-[#162C2E] sm:text-5xl">
+              Our Menu
+            </h2>
+            <p className="mt-2.5 text-sm leading-relaxed text-[#476062]">
+              Custom-quoted and adaptable for gluten-free, dairy-free, vegan, keto, or
+              single-ingredient allergies. Tap any category to view photos and items.
+            </p>
+          </div>
+
+          {categories.length > 1 && (
+            <div
+              className={`flex shrink-0 items-center gap-2 ${
+                isScrollableDesktop ? '' : 'lg:hidden'
+              }`}
+            >
+              <span className="mr-1 text-[11px] font-medium text-[#60797B]">Swipe</span>
+              <button
+                type="button"
+                onClick={() => scrollRail('prev')}
+                disabled={!canScrollLeft}
+                aria-label="Scroll menu categories left"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#D5E7E5] bg-white text-[#174447] transition-colors hover:bg-[#174447] hover:text-white disabled:cursor-default disabled:opacity-35 disabled:hover:bg-white disabled:hover:text-[#174447]"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollRail('next')}
+                disabled={!canScrollRight}
+                aria-label="Scroll menu categories right"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#D5E7E5] bg-white text-[#174447] transition-colors hover:bg-[#174447] hover:text-white disabled:cursor-default disabled:opacity-35 disabled:hover:bg-white disabled:hover:text-[#174447]"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </div>
+          )}
         </div>
 
-        {/* Calm 2x2 Editorial Grid — Zero Filter Tabs, Zero Pill Soup, 1 Action Per Item */}
-        <div className="mt-12 grid gap-x-10 gap-y-12 sm:grid-cols-2">
+        {/* Responsive Hybrid: Horizontal Snap-Scroll Strip on Mobile/Tablet (with Peek) + Single 4-Col Row on Desktop */}
+        <div
+          ref={railRef}
+          onScroll={updateScrollButtons}
+          className={`no-scrollbar -mx-4 mt-8 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth px-4 pb-2 sm:-mx-6 sm:gap-6 sm:px-6 ${
+            isScrollableDesktop
+              ? 'lg:mx-0 lg:px-0'
+              : 'lg:mx-0 lg:grid lg:grid-cols-4 lg:gap-7 lg:overflow-visible lg:px-0 lg:pb-0'
+          }`}
+        >
           {categories.map((category) => {
             const cover = category.images[0]
             return (
-              <article key={category.id} className="group flex flex-col">
+              <article
+                key={category.id}
+                className={`group flex shrink-0 snap-start flex-col ${
+                  isScrollableDesktop
+                    ? 'w-[76vw] max-w-[288px] sm:w-[44vw] sm:max-w-[300px] lg:w-[272px]'
+                    : 'w-[76vw] max-w-[288px] sm:w-[44vw] sm:max-w-[300px] lg:w-auto lg:max-w-none'
+                }`}
+              >
                 <button
                   type="button"
                   onClick={() => openCategoryDetail(category)}
-                  className="block w-full text-left focus-visible:rounded-2xl"
+                  className="flex h-full w-full flex-col text-left focus-visible:rounded-2xl"
                   aria-label={`View gallery and featured bakes for ${category.title}`}
                 >
-                  <div className="relative aspect-square w-full overflow-hidden rounded-[1.5rem] bg-[#EAF4F3]">
+                  <div className="relative aspect-square w-full overflow-hidden rounded-[1.25rem] bg-[#EAF4F3]">
                     {cover && (
                       <Image
                         src={cover.imageUrl}
                         alt={cover.alt}
                         fill
-                        sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 480px"
-                        className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.02]"
+                        sizes={
+                          isScrollableDesktop
+                            ? '(max-width: 640px) 76vw, (max-width: 1024px) 44vw, 272px'
+                            : '(max-width: 640px) 76vw, (max-width: 1024px) 44vw, 270px'
+                        }
+                        className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                       />
                     )}
                   </div>
 
-                  <div className="mt-4">
-                    <h3 className="font-serif text-2xl font-semibold text-[#162C2E] transition-colors group-hover:text-[#174447] sm:text-[1.75rem]">
+                  <div className="mt-3.5 flex flex-1 flex-col">
+                    <h3 className="font-serif text-[1.4rem] leading-snug font-semibold text-[#162C2E] transition-colors group-hover:text-[#174447]">
                       {category.title}
                     </h3>
 
-                    <p className="mt-1.5 text-sm leading-relaxed text-[#476062]">
+                    <p className="mt-1.5 line-clamp-2 flex-1 text-xs leading-relaxed text-[#476062] sm:text-[13px]">
                       {category.shortDescription}
                     </p>
 

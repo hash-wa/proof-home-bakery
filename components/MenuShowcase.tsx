@@ -121,9 +121,9 @@ export function MenuShowcase({ categories, onInquireCategory }: MenuShowcaseProp
         <div
           ref={railRef}
           onScroll={updateScrollButtons}
-          className={`no-scrollbar -mx-4 mt-8 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth px-4 pb-2 sm:-mx-6 sm:gap-6 sm:px-6 ${
+          className={`no-scrollbar -mx-4 mt-8 flex snap-x snap-mandatory scroll-px-4 gap-5 overflow-x-auto scroll-smooth px-4 pb-2 sm:-mx-6 sm:scroll-px-6 sm:gap-6 sm:px-6 ${
             isScrollableDesktop
-              ? 'lg:mx-0 lg:px-0'
+              ? 'lg:mx-0 lg:scroll-px-0 lg:px-0'
               : 'lg:mx-0 lg:grid lg:grid-cols-4 lg:gap-7 lg:overflow-visible lg:px-0 lg:pb-0'
           }`}
         >
